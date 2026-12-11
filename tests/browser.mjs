@@ -149,6 +149,11 @@ try {
   await b.emulateMedia({ reducedMotion: "reduce" });
   await click(b, "Play the sample recap");
   await b.locator(".story img").waitFor();
+  await b.waitForFunction(() => document.querySelector("#recap-score").currentTime > 0.1);
+  await click(b, "Mute soundtrack");
+  await b.waitForFunction(() => document.querySelector("#recap-score").paused);
+  await click(b, "Play soundtrack");
+  await b.waitForFunction(() => !document.querySelector("#recap-score").paused);
   await b.keyboard.press("ArrowRight");
   await b.locator('.story img[alt*="Hype"]').waitFor();
   if (engine === "chromium") {
@@ -225,6 +230,13 @@ try {
   await a.locator(".group-music summary").click();
   const profile = a.getByRole("link", { name: "Sky on Spotify" });
   assert.equal(await profile.getAttribute("href"), "https://open.spotify.com/user/spotify");
+  await click(b, "Pick a music memory");
+  const songInput = b.getByLabel("Song title or share link");
+  await songInput.waitFor();
+  await songInput.fill("Dancing in the Moonlight");
+  await click(b, "Make a song line");
+  assert.match(await b.getByLabel("Your memory", { exact: true }).inputValue(), /Dancing in the Moonlight/);
+  await click(b, "Back");
   await click(b, "Edit your memory");
   assert.equal(
     await b.getByLabel("Your memory", { exact: true }).inputValue(),
@@ -248,11 +260,11 @@ try {
     .waitFor();
   await click(a, "Sky");
   await show(a, "Vote saved. You can stop here.");
-  await click(b, "Vote on awards · 0/13");
+  await click(b, "Vote on awards · 0/2");
   await b.locator(".ballot-poster").waitFor();
   await shot(b, "ballot");
   await click(b, "River");
-  await show(b, "The Plan Maker");
+  await show(b, "Who turns midnight into breakfast?");
   await click(b, "Back");
   await a.reload();
   await show(a, "Weekend crew");
@@ -288,6 +300,7 @@ try {
   await click(b, "Next");
   await b.locator('.story img[alt*="Dancing"]').waitFor();
   await click(a, "Close recap");
+  await a.waitForFunction(() => document.querySelector("#recap-score").paused);
   await click(a, "Host settings");
   await click(a, "Delete group");
   await click(a, "Delete permanently");

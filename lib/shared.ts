@@ -16,8 +16,38 @@ export const awards = [
   ["The End Credits MVP", "Who quietly makes sure everyone gets home okay?"],
 ] as const;
 export type Award = readonly [title: string, prompt: string];
+export const crewAwards: readonly Award[] = [
+  ...awards,
+  ["The Detour DJ", "Who finds the song that makes a wrong turn worth it?"],
+  ["The First on the Floor", "Who gets everyone dancing first?"],
+  ["The Spare Seat", "Who always finds room for one more?"],
+  ["The Victory Lap", "Who celebrates a friend's smallest milestone?"],
+  ["The Kitchen Headliner", "Whose cooking brings the whole group together?"],
+  ["The Camera Roll", "Who sends the photos before anyone has to ask?"],
+  ["The Good Listener", "Who makes you feel heard on a noisy day?"],
+  ["The Scene Stealer", "Who lands a perfect joke out of nowhere?"],
+  ["The Map Reader", "Who gets everyone to the right place?"],
+  ["The Game Night Host", "Who makes a rainy night in feel like an event?"],
+  ["The Lifesaver", "Who always has a charger when a phone hits one percent?"],
+  ["The Fine Print", "Who spots the detail that saves the plan?"],
+  ["The Early Bird", "Who shows up first and saves everyone a spot?"],
+  ["The Encore", "Who convinces everyone to stay for one more song?"],
+  ["The Sound Check", "Who introduces the crew to their next favorite artist?"],
+  ["The Open Door", "Who makes newcomers feel like old friends?"],
+  [
+    "The Tradition Starter",
+    "Whose idea turned into something you do every year?",
+  ],
+  ["The Closing Credits", "Who sends the perfect message after a great night?"],
+];
+export type AwardMode = "crew" | "one";
 export const maxCustomAwards = 30;
-export type AwardDeck = { awardDeck?: Award[]; customCount?: number };
+export type AwardDeck = {
+  awardDeck?: Award[];
+  customCount?: number;
+  awardMode?: AwardMode;
+  customSlots?: number[];
+};
 export function groupAwards(group?: AwardDeck): readonly Award[] {
   return group?.awardDeck ?? awards;
 }
@@ -40,6 +70,7 @@ export type Group = AwardDeck & {
   votes?: Record<string, string>;
   memory?: string;
   entries?: number;
+  availableSlots?: number[];
   results?: Result[];
   memories?: string[];
 };

@@ -5,6 +5,7 @@ import { store } from "../../../lib/store";
 import { z } from "zod";
 import {
   awards,
+  crewAwards,
   groupAwards,
   maxCustomAwards,
   type AwardDeck,
@@ -32,6 +33,13 @@ const command = z.discriminatedUnion("action", [
     nickname,
     sharing: z.boolean(),
     photo: encodedPhoto.optional(),
+    awardMode: z.enum(["one", "crew"]).optional(),
+    firstAward: z
+      .number()
+      .int()
+      .min(0)
+      .max(awards.length - 1)
+      .optional(),
   }),
   z.strictObject({
     action: z.literal("join"),
@@ -54,6 +62,8 @@ const command = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("addAward"),
     id,
+    slot: z.number().int().min(0).max(29).optional(),
+    previousTitle: clean(40).optional(),
     title: clean(40),
     prompt: clean(90),
   }),
@@ -62,6 +72,7 @@ const command = z.discriminatedUnion("action", [
     id,
     index: z.number().int().min(0),
     target: id,
+    title: clean(40).optional(),
   }),
   z.strictObject({
     action: z.literal("memory"),
@@ -94,6 +105,14 @@ const note = (token: string) => hash("note:" + token);
 function add(room: Room, name: string, token: string) {
   room.people.push({ name, id: random(), key: hash("session:" + token) });
 }
+function availableSlots(room: Room) {
+  const used = new Set(
+    Object.values(room.ballots).flatMap((v) => Object.keys(v).map(Number)),
+  );
+  return groupAwards(room).flatMap((_, i) =>
+    !used.has(i) && !room.customSlots?.includes(i) ? [i] : [],
+  );
+}
 function view(r: Room, token: string, set = false) {
   const me = match(r, token);
   const { id, name, closed, locked, sharing } = r;
@@ -102,6 +121,9 @@ function view(r: Room, token: string, set = false) {
     if (r.photoVersion) data.photoVersion = r.photoVersion;
     data.awardDeck = [...groupAwards(r)];
     data.customCount = r.customCount ?? 0;
+    data.awardMode = r.awardMode;
+    data.customSlots = r.customSlots;
+    if (!closed && r.awardMode) data.availableSlots = availableSlots(r);
     data.host = me === r.people[0];
     data.member = { id: me.id, name: me.name };
     data.members = r.people.map(({ name, id, profiles }) => ({
@@ -231,7 +253,9 @@ export async function POST(req: NextRequest) {
         closed: false,
         locked: false,
         people: [],
-        awardDeck: [...awards],
+        awardDeck: [awards[c.firstAward ?? 0]],
+        awardMode: c.awardMode ?? "crew",
+        customSlots: [],
         ballots: {},
         notes: {},
       };
@@ -290,6 +314,18 @@ export async function POST(req: NextRequest) {
           return error("That nickname is taken. Pick another one.", 409);
         token = random(32);
         add(room, c.nickname, token);
+        if (
+          room.awardMode === "crew" &&
+          room.awardDeck!.length < room.people.length
+        ) {
+          const next = crewAwards.find(
+            ([name]) =>
+              !room.awardDeck!.some(
+                ([title]) => title.toLowerCase() === name.toLowerCase(),
+              ),
+          );
+          if (next) room.awardDeck!.push(next);
+        }
         if (c.starter) room.notes[note(token)] = c.starter;
       } else {
         if (!me) return error("Join this group first.", 403);
@@ -339,12 +375,33 @@ export async function POST(req: NextRequest) {
             )
           )
             return error("That award is already on the ballot.", 409);
-          room.awardDeck = [...deck, [c.title, c.prompt]];
+          if (room.awardMode) {
+            const free = availableSlots(room);
+            const slot = c.slot ?? free.at(-1);
+            if (
+              slot === undefined ||
+              !free.includes(slot) ||
+              (c.previousTitle && deck[slot][0] !== c.previousTitle)
+            )
+              return error(
+                "That award is already reserved or has votes. Reopen the ballot to see the available awards.",
+                409,
+              );
+            room.awardDeck![slot] = [c.title, c.prompt];
+            (room.customSlots ??= []).push(slot);
+          } else {
+            room.awardDeck = [...deck, [c.title, c.prompt]];
+          }
           room.customCount = (room.customCount ?? 0) + 1;
         }
         if (c.action === "vote") {
           if (c.index >= groupAwards(room).length)
             return error("Choose an award on this ballot.");
+          if (c.title && c.title !== groupAwards(room)[c.index][0])
+            return error(
+              "That award changed. Refresh the ballot and choose again.",
+              409,
+            );
           if (c.target === me.id || !room.people.some((p) => p.id === c.target))
             return error("Choose another group member.");
           const votes = (room.ballots[ballot(token)] ??= {});

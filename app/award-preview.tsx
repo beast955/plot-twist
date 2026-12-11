@@ -18,8 +18,7 @@ export function AwardPreview() {
           Meet the awards<span>.</span>
         </h2>
         <p>
-          Pick from twelve awards, or write one that only your group chat would
-          understand.
+          Try one of these awards, or write one that only your group chat would understand.
         </p>
         <div className="deck-controls">
           <button

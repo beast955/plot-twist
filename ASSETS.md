@@ -5,3 +5,5 @@ The cover uses a locally served edition of an Unsplash photograph of friends ove
 The lamp and clapperboard are original interface drawings. Fonts are bundled locally through Fontsource.
 
 The public sample poster restores the original generated sunset photograph from Plot Twist’s first design.
+
+The recap soundtrack is an original sixteen-bar instrumental recorded for Plot Twist, served locally as AAC.

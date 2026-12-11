@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import {
   groupAwards,
+  awards as starterAwards,
   maxCustomAwards,
   codePattern,
   type Group,
@@ -37,6 +38,7 @@ import { Cover } from "./cover";
 import { GroupLineForm } from "./line-dice";
 import { PalettePicker } from "./palette-picker";
 import { GroupMusic } from "./music-profiles";
+import { playScore, stopScore } from "./recap-music";
 import { Recap } from "./recap";
 
 type Screen =
@@ -89,10 +91,13 @@ export default function App() {
   const [draftPhoto, setDraftPhoto] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [coverName, setCoverName] = useState("");
+  const [roundMode, setRoundMode] = useState<"crew" | "one">("crew");
   const [starter, setStarter] = useState("");
   const serial = useRef(0);
   const reduced = useReducedMotion();
   function go(to: Screen) {
+    if (to === "sample" || to === "recap") playScore();
+    else stopScore();
     setError("");
     setNotice("");
     setScreen(to);
@@ -232,6 +237,7 @@ export default function App() {
   ) {
     if (busy || (action === "create" && photoBusy)) return;
     const n = ++serial.current;
+    if (action === "reveal") playScore();
     setBusy(true);
     setError("");
     setNotice("");
@@ -258,7 +264,10 @@ export default function App() {
       go(to);
       setNotice(message);
     } catch (e) {
-      if (n === serial.current) setError(explain(e));
+      if (n === serial.current) {
+        if (action === "reveal") stopScore();
+        setError(explain(e));
+      }
     } finally {
       if (n === serial.current) setBusy(false);
     }
@@ -320,6 +329,7 @@ export default function App() {
   const story = screen === "sample" || screen === "recap";
   return (
     <MotionConfig reducedMotion="user">
+      <audio id="recap-score" src="/recap-score.m4a" loop preload="none" />
       <main className={screen === "home" ? "shell" : "shell inside"}>
         {!story && (
           <header>
@@ -436,6 +446,8 @@ export default function App() {
                         onSubmit={form((d) =>
                           mutate("create", {
                             ...(draftPhoto && { photo: draftPhoto }),
+                            awardMode: roundMode,
+                            firstAward: Number(d.get("firstAward") || 0),
                             name: d.get("name"),
                             nickname: d.get("nickname"),
                             sharing: d.has("sharing"),
@@ -454,6 +466,37 @@ export default function App() {
                           />
                         </label>
                         {nickname}
+                        <label>
+                          Awards in this round
+                          <select
+                            name="awardMode"
+                            value={roundMode}
+                            onChange={(e) =>
+                              setRoundMode(
+                                e.target.value === "one" ? "one" : "crew",
+                              )
+                            }
+                          >
+                            <option value="crew">
+                              One category per group member
+                            </option>
+                            <option value="one">
+                              Just one award for the whole group
+                            </option>
+                          </select>
+                        </label>
+                        {roundMode === "one" && (
+                          <label>
+                            Choose your award
+                            <select name="firstAward" defaultValue={0}>
+                              {starterAwards.map(([title], i) => (
+                                <option key={title} value={i}>
+                                  {title}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
                         <PhotoPicker
                           hasPhoto={!!draftPhoto}
                           disabled={busy || photoBusy}
@@ -642,7 +685,11 @@ export default function App() {
                                         onClick={() =>
                                           mutate(
                                             "vote",
-                                            { index: 0, target: m.id },
+                                            {
+                                              index: 0,
+                                              title: awards[0][0],
+                                              target: m.id,
+                                            },
                                             "group",
                                             "Vote saved. You can stop here.",
                                           )
@@ -654,6 +701,13 @@ export default function App() {
                                 </div>
                               </div>
                             )}
+                          {g.awardMode && (
+                            <small>
+                              {g.awardMode === "one"
+                                ? "One award for the whole group."
+                                : "One category per member. You can vote in just one."}
+                            </small>
+                          )}
                           <h3>
                             <UsersRound size={18} /> Members · {members.length}
                             /30
@@ -707,35 +761,35 @@ export default function App() {
                             </div>
                             {g.customCount ? (
                               <div className="custom-picks">
-                                {awards
-                                  .slice(-g.customCount)
-                                  .map(([title], i) => (
-                                    <button
-                                      className="award-chip"
-                                      key={title}
-                                      disabled={members.length < 2}
-                                      onClick={() => {
-                                        setStep(
-                                          awards.length - g.customCount! + i,
-                                        );
-                                        go("vote");
-                                      }}
-                                    >
-                                      {title}
-                                    </button>
-                                  ))}
+                                {(
+                                  g.customSlots ??
+                                  awards.map((_, i) => i).slice(-g.customCount)
+                                ).map((i) => (
+                                  <button
+                                    className="award-chip"
+                                    key={i}
+                                    disabled={members.length < 2}
+                                    onClick={() => {
+                                      setStep(i);
+                                      go("vote");
+                                    }}
+                                  >
+                                    {awards[i][0]}
+                                  </button>
+                                ))}
                               </div>
                             ) : (
                               <p>Got a category only your crew would get?</p>
                             )}
-                            {(g.customCount ?? 0) < maxCustomAwards && (
-                              <button
-                                className="small outline"
-                                onClick={() => go("award")}
-                              >
-                                <PenLine size={16} /> Create an award
-                              </button>
-                            )}
+                            {(g.customCount ?? 0) < maxCustomAwards &&
+                              (!g.awardMode || !!g.availableSlots?.length) && (
+                                <button
+                                  className="small outline"
+                                  onClick={() => go("award")}
+                                >
+                                  <PenLine size={16} /> Create an award
+                                </button>
+                              )}
                           </div>
                           <div className="bottom">
                             <p>
@@ -834,7 +888,6 @@ export default function App() {
                             <motion.button
                               key={m.id}
                               whileTap={{ scale: 0.97 }}
-                              whileHover={{ x: 3 }}
                               aria-pressed={g.votes?.[step] === m.id}
                               className={
                                 "candidate " +
@@ -844,7 +897,11 @@ export default function App() {
                               onClick={() =>
                                 mutate(
                                   "vote",
-                                  { index: step, target: m.id },
+                                  {
+                                    index: step,
+                                    title: awards[step][0],
+                                    target: m.id,
+                                  },
                                   step === awards.length - 1 ? "group" : "vote",
                                   step === awards.length - 1
                                     ? "Vote saved."
@@ -904,12 +961,36 @@ export default function App() {
                         onSubmit={form((d) =>
                           mutate(
                             "addAward",
-                            { title: d.get("title"), prompt: d.get("prompt") },
+                            {
+                              title: d.get("title"),
+                              prompt: d.get("prompt"),
+                              ...(g.awardMode && {
+                                slot: Number(d.get("slot")),
+                                previousTitle:
+                                  awards[Number(d.get("slot"))]?.[0],
+                              }),
+                            },
                             "group",
                             "Award added to the ballot.",
                           ),
                         )}
                       >
+                        {g.awardMode && (
+                          <label>
+                            Replace an unused category
+                            <select
+                              name="slot"
+                              required
+                              defaultValue={g.availableSlots?.at(-1)}
+                            >
+                              {g.availableSlots?.map((i) => (
+                                <option key={i} value={i}>
+                                  {awards[i][0]}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
                         <label>
                           Award name
                           <input

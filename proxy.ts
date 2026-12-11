@@ -11,6 +11,7 @@ export function proxy(request: NextRequest) {
       (dev ? " 'unsafe-eval'" : ""),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
+    "media-src 'self'",
     "font-src 'self'",
     "connect-src 'self'" + (dev ? " ws: wss:" : ""),
     "frame-ancestors 'none'",

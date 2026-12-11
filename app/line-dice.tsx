@@ -11,18 +11,20 @@ export function LineDice({
   onChange,
   disabled = false,
   homepage = false,
+  songFirst = false,
 }: {
   kind: "group" | "friend";
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
   homepage?: boolean;
+  songFirst?: boolean;
 }) {
   const deck = kind === "group" ? groupLines : friendLines;
   const remaining = useRef<string[]>([]);
   const [turn, setTurn] = useState(0),
     [song, setSong] = useState(""),
-    [songOpen, setSongOpen] = useState(false),
+    [songOpen, setSongOpen] = useState(songFirst),
     [loading, setLoading] = useState(false),
     [warning, setWarning] = useState("");
   const latest = useRef(value);
@@ -52,6 +54,16 @@ export function LineDice({
 
     const controller = new AbortController();
     active.current = controller;
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setWarning("The link took too long. Enter its song title to continue.");
+      setLoading(false);
+    }, 8000);
+    controller.signal.addEventListener(
+      "abort",
+      () => window.clearTimeout(timeout),
+      { once: true },
+    );
     setLoading(true);
     try {
       if (/^https?:\/\//i.test(title)) {
@@ -59,10 +71,7 @@ export function LineDice({
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ url: title }),
-          signal: AbortSignal.any([
-            controller.signal,
-            AbortSignal.timeout(8000),
-          ]),
+          signal: controller.signal,
         });
         const data = await r.json();
         if (!r.ok) throw Error(data.error);
@@ -85,6 +94,8 @@ export function LineDice({
             : "Try again or enter the song title.",
         );
     } finally {
+      window.clearTimeout(timeout);
+      if (active.current === controller) active.current = null;
       if (!controller.signal.aborted) setLoading(false);
     }
   }
@@ -202,7 +213,10 @@ export function GroupLineForm({
           {value}
         </p>
       )}
-      <details open={compact ? undefined : true} className="custom-line">
+      <details
+        open={compact && !musicFirst ? undefined : true}
+        className="custom-line"
+      >
         <summary>Write your own or use a song</summary>
         <label>
           {compact ? "Suggested line" : "Your memory"}
@@ -218,6 +232,7 @@ export function GroupLineForm({
         </label>
         <LineDice
           kind="group"
+          songFirst={musicFirst}
           value={value}
           onChange={setValue}
           disabled={busy}

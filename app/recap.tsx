@@ -8,6 +8,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
+import { RecapSoundButton } from "./recap-music";
 import { groupPhoto, groupAwards, type Group } from "../lib/shared";
 
 type Story = {
@@ -18,10 +19,10 @@ type Story = {
   kind?: "award" | "memory" | "end";
 };
 const palette = [
-  ["#205856", "#fffdf4", "#f0ce8c"],
-  ["#edcf97", "#191911", "#275b55"],
-  ["#d0e1d0", "#211e1c", "#326551"],
-  ["#23261f", "#f9f4e7", "#8fd0bf"],
+  ["#fff7e7", "#163e43", "#56bcae"],
+  ["#abeadf", "#133d43", "#277e76"],
+  ["#ffceca", "#512d37", "#b65460"],
+  ["#fff0a8", "#293a39", "#518d81"],
 ];
 let logoPromise: Promise<HTMLImageElement | null> | undefined;
 function cardLogo() {
@@ -131,12 +132,11 @@ async function drawCard(story: Story, index: number) {
     ctx.lineWidth = 14;
     ctx.lineCap = "round";
     ctx.beginPath();
-    for (const x of [-37, 37]) {
-      ctx.moveTo(x, -43);
-      ctx.lineTo(x, -12);
-    }
-    ctx.moveTo(-64, 20);
-    ctx.bezierCurveTo(-34, 94, 38, 94, 64, 20);
+    ctx.moveTo(0, -77);
+    ctx.quadraticCurveTo(12, -14, 70, 0);
+    ctx.quadraticCurveTo(12, 14, 0, 77);
+    ctx.quadraticCurveTo(-12, 14, -70, 0);
+    ctx.quadraticCurveTo(-12, -14, 0, -77);
     ctx.stroke();
     ctx.restore();
   }
@@ -185,7 +185,7 @@ async function drawCard(story: Story, index: number) {
   ctx.moveTo(290, 1506);
   ctx.quadraticCurveTo(540, 1454, 790, 1500);
   ctx.stroke();
-  ctx.fillStyle = accent;
+  ctx.fillStyle = fg;
   ctx.font = "700 60px Caveat, sans-serif";
   const captionLines: string[] = [];
   let line = "";
@@ -359,6 +359,7 @@ export function Recap({
               " / " +
               cards.length}
         </span>
+        {!singleCard && <RecapSoundButton />}
         <button className="icon" onClick={onExit} aria-label="Close recap">
           <X />
         </button>

@@ -88,12 +88,13 @@ test("private group lifecycle, concurrent updates, host permissions and erasure"
       title: "The Pancake MVP",
       prompt: "Who makes breakfast legendary?",
     };
-    assert.equal(a.body.awardDeck.length, 12);
+    assert.equal(a.body.awardDeck.length, 1);
     await act("addAward", "", category, 403);
     await act("addAward", c.cookie, { ...category, title: " " }, 400);
     const added = (await act("addAward", b.cookie, category)).body;
     assert.equal(added.customCount, 1);
-    assert.deepEqual(added.awardDeck[12], [category.title, category.prompt]);
+    assert.equal(added.awardDeck.length, 3);
+    assert.deepEqual(added.awardDeck[2], [category.title, category.prompt]);
     assert.equal((await act("read", "")).body.awardDeck, undefined);
     await act(
       "addAward",
@@ -101,7 +102,8 @@ test("private group lifecycle, concurrent updates, host permissions and erasure"
       { ...category, title: category.title.toUpperCase() },
       409,
     );
-    await act("vote", b.cookie, { index: 12, target: c.body.member.id });
+    await act("vote", b.cookie, { index: 2, title: "Old category", target: c.body.member.id }, 409);
+    await act("vote", b.cookie, { index: 2, target: c.body.member.id });
     await act("memory", c.cookie, { text: "A".repeat(181) }, 400);
     await act("vote", a.cookie, { index: 0, target: c.body.member.id });
     await Promise.all([
@@ -253,4 +255,19 @@ test("personal award links deliver privately and support owner controls", async 
     await inbox({ action: "delete", id }, owner);
   }
   await inbox({ action: "open", id }, "", 404);
+});
+
+test("one-award round keeps the selected award as people join", async () => {
+  const host = await call({ action: "create", awardMode: "one", firstAward: 3, nickname: "Director", name: "One trophy", sharing: false });
+  const id = host.body.id;
+  try {
+    const guest = await call({action: "join", id, nickname: "Guest"});
+    assert.deepEqual(guest.body.awardDeck.map(([title]) => title), ["The Human Jukebox"]);
+    await call({action: "vote", id, index: 0, target: host.body.member.id}, guest.cookie);
+    await call({action: "addAward", id, slot: 0, title: "New name", prompt: "Who sang?"}, host.cookie, 409);
+    await call({action: "vote", id, index: 1, target: guest.body.member.id}, host.cookie, 400);
+    await call({action: "vote", id, index: 0, target: guest.body.member.id}, host.cookie);
+    const recap = await call({action: "reveal", id}, host.cookie);
+    assert.equal(recap.body.results.length, 1);
+  } finally { await call({action: "delete", id}, host.cookie); }
 });
