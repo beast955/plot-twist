@@ -21,18 +21,59 @@ import { awards } from "../lib/shared";
 import { PalettePicker } from "./palette-picker";
 import { LineDice } from "./line-dice";
 import { AwardPreview } from "./award-preview";
-function Sticker() {
+function Cassette() {
   return (
-    <svg className="sticker" viewBox="0 0 120 120" aria-hidden="true">
+    <svg
+      className="sticker cassette"
+      viewBox="0 0 122 85"
+      fill="none"
+      aria-hidden="true"
+    >
+      <g stroke="#182f30" strokeWidth="3.3" strokeLinejoin="round">
+        <rect x="7" y="8" width="108" height="69" rx="7" fill="#f19370" />
+        <rect x="12" y="13" width="98" height="44" rx="4" fill="#fff5db" />
+        <path d="M14 22h94m-88 6h32" stroke="#dc714e" />
+        <rect x="26" y="33" width="70" height="18" rx="9" fill="#83ced0" />
+        {[38, 84].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="42" r="7" fill="#fff4cf" />
+            <path
+              className="reel-spokes"
+              d={`M${x - 4} 42h8m-4-4v8`}
+              strokeWidth="2.2"
+            />
+          </g>
+        ))}
+        <path d="m26 76 6-13h57l7 13z" fill="#ffa889" />
+        <path d="M14 65h2m90 0h2" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+function PaperPlane() {
+  return (
+    <svg
+      viewBox="0 0 130 60"
+      className="paper-plane"
+      aria-hidden="true"
+      fill="none"
+    >
       <path
-        d="M60 6 69 19 83 10 86 27 104 26 100 43 116 50 105 63 116 76 99 82 101 100 84 97 77 113 63 103 51 116 43 101 25 106 26 88 8 85 16 69 2 59 17 48 9 32 27 31 29 13 45 21Z"
-        fill="#ffdb41"
-        stroke="white"
-        strokeLinejoin="round"
-        strokeWidth="5"
+        d="M3 51c16 3 39-3 39-16 0-11-19-8-18 4 2 16 38 8 60-13"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeDasharray="4 5"
+        strokeLinecap="round"
       />
-      <g stroke="#171611" strokeWidth="4" fill="none" strokeLinecap="round">
-        <path d="M46 44v12m19-16v12M34 70c9 20 42 19 51-8M31 72l6-4m45-8 6 3" />
+      <g
+        className="plane-fold"
+        stroke="#173736"
+        strokeWidth="2.7"
+        strokeLinejoin="round"
+      >
+        <path d="m76 20 46-14-16 36-13-12-7 6-1-12z" fill="#fff6d5" />
+        <path d="m85 24 37-18-29 24-7 6z" fill="#ffa37d" />
       </g>
     </svg>
   );
@@ -106,7 +147,7 @@ export function Cover({
           {paused ? <Play size={16} /> : <Pause size={16} />}
         </button>
       </div>
-      <section className="hero premiere">
+      <section className={"hero premiere" + (paused ? " motion-paused" : "")}>
         <div className="intro">
           <div className="edition">
             <span /> THE 2026 FRIEND GROUP RECAP
@@ -243,7 +284,8 @@ export function Cover({
               <Play size={17} fill="currentColor" /> Play sample
             </span>
           </button>
-          <Sticker />
+          <Cassette />
+          <PaperPlane />
           <svg aria-hidden="true" className="rays" viewBox="0 0 96 90">
             <path
               d="M16 7 33 39M67 8 51 43M89 56 60 64"

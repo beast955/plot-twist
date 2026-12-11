@@ -102,7 +102,23 @@ try {
       ),
     );
   }
+  const lamp = b.getByRole("button", { name: "Switch to dark theme" });
+  const lampBox = await lamp.boundingBox();
+  assert.ok(lampBox);
+  const lampX = lampBox.x + lampBox.width / 2;
+  const lampY = lampBox.y + lampBox.height / 2;
+  await b.mouse.move(lampX, lampY);
+  await b.mouse.down();
+  await b.mouse.move(lampX, lampY + 15, { steps: 4 });
+  await b.mouse.up();
+  await b.getByRole("button", { name: "Switch to light theme" }).waitFor();
+  await b.reload();
+  assert.equal(await b.locator("html").getAttribute("data-theme"), "dark");
+  await shot(b, "mobile-night");
   await b.getByRole("link", { name: "Try the palette" }).click();
+  await b.getByRole("button", { name: "Switch to light theme" }).focus();
+  await b.keyboard.press("Enter");
+  await b.getByRole("button", { name: "Switch to dark theme" }).waitFor();
   await b.locator(".vibe-answer").last().waitFor();
   assert.equal(await b.locator(".vibe-tabs button").count(), 3);
   assert.equal(await b.locator(".vibe-answer").count(), 2);

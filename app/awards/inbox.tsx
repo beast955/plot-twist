@@ -1,4 +1,5 @@
 "use client";
+import { ThemeLamp } from "../theme-lamp";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import { motion, MotionConfig } from "motion/react";
 import {
@@ -171,6 +172,7 @@ export function AwardInboxPage() {
           <a href="/" className="link">
             Group recap
           </a>
+          <ThemeLamp />
         </header>
         <section className="panel award-inbox">
           <div className="award-envelope" aria-hidden="true">

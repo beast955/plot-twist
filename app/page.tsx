@@ -1,4 +1,5 @@
 "use client";
+import { ThemeLamp } from "./theme-lamp";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
   AnimatePresence,
@@ -338,6 +339,7 @@ export default function App() {
                 Home
               </button>
             )}
+            <ThemeLamp />
           </header>
         )}
         <AnimatePresence mode="wait" initial={false}>

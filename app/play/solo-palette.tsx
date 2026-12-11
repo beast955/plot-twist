@@ -1,4 +1,5 @@
 "use client";
+import { ThemeLamp } from "../theme-lamp";
 import { useState } from "react";
 import { Share2 } from "lucide-react";
 import { PalettePicker } from "../palette-picker";
@@ -27,6 +28,7 @@ export function SoloPalette() {
         <a className="link" href="/awards">
           My award link
         </a>
+        <ThemeLamp />
       </header>
       <section className="panel quick-line solo-palette">
         <h1>

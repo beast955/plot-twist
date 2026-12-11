@@ -17,8 +17,8 @@ type Story = {
   kind?: "award" | "memory" | "end";
 };
 const palette = [
-  ["#304ce9", "#fffdf4", "#ffe056"],
-  ["#ffdb50", "#191911", "#3448db"],
+  ["#205856", "#fffdf4", "#ffe056"],
+  ["#ffdb50", "#191911", "#275b55"],
   ["#f7b9d0", "#211e1c", "#ad2346"],
   ["#23261f", "#f9ffe2", "#cafa82"],
 ];
