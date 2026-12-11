@@ -14,6 +14,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { Recap } from "../recap";
+import { LineDice } from "../line-dice";
 import type { InboxView, AwardNote } from "../../lib/inbox";
 import { codePattern } from "../../lib/shared";
 
@@ -233,6 +234,15 @@ export function AwardInboxPage() {
                     They can choose to share the card.
                   </p>
                   <form onSubmit={submit}>
+                    <LineDice
+                      kind="friend"
+                      value={text}
+                      disabled={busy}
+                      onChange={(line) => {
+                        setText(line);
+                        requestId.current = "";
+                      }}
+                    />
                     <label>
                       Your anonymous award
                       <textarea

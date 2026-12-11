@@ -30,6 +30,8 @@ import {
 } from "../lib/shared";
 import { AwardStamp, artColors } from "./award-art";
 import { Cover } from "./cover";
+import { GroupLineForm } from "./line-dice";
+import { groupLines } from "../lib/line-decks";
 import { Recap } from "./recap";
 
 type Screen =
@@ -504,6 +506,57 @@ export default function App() {
                       </>
                     ) : (
                       <>
+                        {!g.memory && (
+                          <GroupLineForm
+                            key={g.id}
+                            compact
+                            busy={busy}
+                            initial={
+                              groupLines[
+                                (g.id.charCodeAt(0) +
+                                  g.member!.id.charCodeAt(0)) %
+                                  groupLines.length
+                              ]
+                            }
+                            onSave={(text) =>
+                              mutate(
+                                "memory",
+                                { text },
+                                "group",
+                                "Your line is in the recap.",
+                              )
+                            }
+                          />
+                        )}
+                        {voted === 0 &&
+                          members.length > 1 &&
+                          members.length <= 6 && (
+                            <div className="quick-pick">
+                              <h3>Quick vote · {awards[0][0]}</h3>
+                              <p>{awards[0][1]}</p>
+                              <div className="quick-names">
+                                {members
+                                  .filter((m) => m.id !== g.member?.id)
+                                  .map((m) => (
+                                    <button
+                                      className="small outline"
+                                      key={m.id}
+                                      disabled={busy}
+                                      onClick={() =>
+                                        mutate(
+                                          "vote",
+                                          { index: 0, target: m.id },
+                                          "group",
+                                          "Vote saved. You can stop here.",
+                                        )
+                                      }
+                                    >
+                                      {m.name}
+                                    </button>
+                                  ))}
+                              </div>
+                            </div>
+                          )}
                         {!g.locked ? (
                           <div className="invite">
                             <div>
@@ -783,33 +836,14 @@ export default function App() {
                       Pick one story everyone will smile about. Leave out
                       anything private.
                     </p>
-                    <form
-                      onSubmit={form((d) =>
-                        mutate(
-                          "memory",
-                          { text: String(d.get("text")).trim() },
-                          "group",
-                          "Memory saved.",
-                        ),
-                      )}
-                    >
-                      <label>
-                        Your memory
-                        <textarea
-                          name="text"
-                          maxLength={180}
-                          required
-                          defaultValue={g.memory}
-                          placeholder="We missed the train and ended up…"
-                        />
-                      </label>
-                      <small>
-                        Up to 180 characters. Shown without your name when the
-                        host reveals the recap. Card sharing is{" "}
-                        {g.sharing ? "on" : "off"}.
-                      </small>
-                      {submit("Save memory")}
-                    </form>
+                    <GroupLineForm
+                      key={g.id}
+                      initial={g.memory || ""}
+                      busy={busy}
+                      onSave={(text) =>
+                        mutate("memory", { text }, "group", "Memory saved.")
+                      }
+                    />
                     {g.memory && (
                       <button
                         className="danger plain"

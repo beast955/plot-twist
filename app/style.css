@@ -1877,3 +1877,122 @@ nav .outline {
     margin-top: 10px;
   }
 }
+.quick-line {
+  border: 1.5px solid #b69acb;
+  padding: 15px;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #f4e9ff, #fff1dc);
+  box-shadow: 0 3px 0 #3a25491b;
+}
+.quick-line-title,
+.dice-buttons,
+.quick-names {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quick-line-title {
+  color: #563276;
+}
+.quick-line-title h3,
+.quick-pick h3 {
+  margin: 0;
+}
+.quick-line textarea {
+  min-height: 68px;
+  background: #fffdf6;
+}
+.quick-line button.primary {
+  width: fit-content;
+}
+.dice-buttons {
+  gap: 8px 13px;
+}
+.dice-roll {
+  padding: 4px 13px;
+  border: 1.5px solid #402a55;
+  border-radius: 12px;
+  box-shadow: 0 2px 0 #503867;
+  color: #30203c;
+  background: #ead5ff;
+  font-size: 0.93rem;
+}
+.dice-roll span,
+.song-toggle,
+.personal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.song-toggle {
+  font-size: 0.87rem;
+  color: #603786;
+}
+.song-input {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+.song-input button {
+  justify-self: start;
+}
+.dice-tools > small {
+  display: block;
+  margin-top: 6px;
+}
+.quick-pick {
+  border-bottom: 1px dashed #cbb9cd;
+  padding: 12px 0 16px;
+  margin-bottom: 12px;
+}
+.quick-pick p {
+  margin: 3px 0 8px;
+}
+.quick-names button {
+  min-height: 42px;
+}
+.premiere .dice-roll {
+  min-height: 46px;
+  background: #d9bbff;
+  color: #281933;
+  border-color: #2d193a;
+  box-shadow: 0 3px 0 #9978b9;
+  white-space: nowrap;
+}
+.premiere .song-toggle {
+  color: #f5dcff;
+}
+.home-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 19px;
+}
+.chat-roll-result {
+  margin: 10px 0 4px;
+  padding: 12px 14px;
+  background: #fff6da;
+  color: #31223b;
+  border-radius: 12px;
+  max-width: 400px;
+  text-align: left;
+}
+.chat-roll-result p {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.4rem;
+  line-height: 1.15;
+}
+.chat-roll-result button {
+  margin-top: 2px;
+  font-size: 0.84rem;
+  min-height: 38px;
+}
+@media (max-width: 800px) {
+  .home-links {
+    justify-content: center;
+  }
+  .chat-roll-result {
+    margin: 12px auto;
+  }
+}

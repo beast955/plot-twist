@@ -4,6 +4,12 @@
 
 Mobile-first group awards and memory recap built with Next.js App Router, TypeScript, Motion, Zod, PostgreSQL and Canvas. Production uses Vercel and a Neon database in Singapore. The app needs no AI credentials, external font servers or paid services at runtime.
 
+## Quick contributions
+
+On the homepage, **Roll for the chat** gives anyone a shareable group line without making a room. Rolls shuffle a local deck. In a room, **Use this line** saves the suggested line as a memory in one tap. **Roll again** and the editable text let members make it their own. Groups of two to six can also cast their first award vote directly from the room. Personal award senders get a separate deck of kind lines for one friend.
+
+**Use a song** accepts a title or a supported public Spotify track, Apple Music song, YouTube or YouTube Music video link. The server requests only the title from the provider’s public metadata endpoint. Accounts and listening histories are never imported. If the provider is unavailable, entering the title works offline in the composer. **Remix on device** appears for rolled lines on browsers with an installed and available Prompt API model. Song metadata and private room content are excluded from the model input.
+
 ## Personal awards
 
 Open [/awards](https://plottwist-recap.vercel.app/awards), enter a nickname and share the personal link in a group chat or DM. Friends send a word or short sentence without entering a name. The recipient opens the inbox in the same browser, refreshes to see new cards and selects a card to share or save as a PNG. Inbox settings support pausing, reopening, and permanent deletion. The recipient can discard individual cards. The public link carries a random-looking inbox ID in its fragment. A separate HttpOnly cookie authorizes the recipient. No sender identifier is stored with a submission. The service uses the same short-lived traffic limits and database as group games.

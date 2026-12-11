@@ -8,6 +8,7 @@ import {
   Plus,
   Pause,
   Star,
+  Copy,
 } from "lucide-react";
 import {
   motion,
@@ -17,6 +18,7 @@ import {
 } from "motion/react";
 import { useState } from "react";
 import { awards } from "../lib/shared";
+import { LineDice } from "./line-dice";
 import { AwardPreview } from "./award-preview";
 function Sticker() {
   return (
@@ -46,6 +48,20 @@ export function Cover({
   resume?: () => void;
 }) {
   const reduced = useReducedMotion();
+  const [chatLine, setChatLine] = useState(""),
+    [copied, setCopied] = useState(false);
+  async function shareLine() {
+    try {
+      if (navigator.share) await navigator.share({ text: chatLine });
+      else {
+        await navigator.clipboard.writeText(chatLine);
+        setCopied(true);
+      }
+    } catch (e) {
+      if ((e as Error).name !== "AbortError")
+        window.prompt("Copy this line", chatLine);
+    }
+  }
   const [paused, setPaused] = useState(false);
   const tiltX = useMotionValue(0),
     tiltY = useMotionValue(0);
@@ -114,24 +130,43 @@ export function Cover({
             </em>
           </h1>
           <p>
-            Find out what award your friends would give you. Get a personal
-            link, or host a year-end vote for the whole crew.
+            Vote for a friend, roll a line for the credits, and replay your year
+            together.
           </p>
           <div className="actions">
-            <a className="primary inbox-cta" href="/awards">
-              <Star size={18} /> Get my award link
-            </a>
             <motion.button
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.96 }}
-              className="plain preview"
+              className="primary"
               onClick={create}
             >
               <Plus />
               Create a group
             </motion.button>
+            <LineDice
+              homepage
+              kind="group"
+              value={chatLine}
+              onChange={(line) => {
+                setChatLine(line);
+                setCopied(false);
+              }}
+            />
           </div>
-          <div className="sample-shortcut">
+          {chatLine && (
+            <div className="chat-roll-result">
+              <p aria-live="polite">{chatLine}</p>
+              <button onClick={shareLine}>
+                <Copy size={16} />
+                {copied ? "Copied!" : "Share this line"}
+              </button>
+            </div>
+          )}
+          <div className="sample-shortcut home-links">
+            <a className="plain preview personal-link" href="/awards">
+              <Star size={16} />
+              Get my award link
+            </a>
             <button className="plain preview" onClick={preview}>
               <Play fill="currentColor" />
               See a sample

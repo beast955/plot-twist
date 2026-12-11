@@ -36,19 +36,24 @@ try {
     assert.equal(await a.evaluate(() => navigator.clipboard.readText()), url);
   }
   await b.goto(url);
-  await b
-    .getByLabel("Your anonymous award")
-    .fill("For making the last train feel like a party");
+  await b.getByRole("button", { name: "Roll a line" }).click();
+  const rolled = await b.getByLabel("Your anonymous award").inputValue();
+  assert.ok(rolled.length);
+  await b.getByRole("button", { name: "Use a song" }).click();
+  await b.getByLabel("Song title or share link").fill("Night Bus");
+  await b.getByRole("button", { name: "Make a song line" }).click();
+  const sent = await b.getByLabel("Your anonymous award").inputValue();
+  assert.ok(sent.includes("Night Bus"));
   await b.getByRole("button", { name: "Send award" }).click();
   await b.getByText("Sealed and delivered.").waitFor();
   await a.bringToFront();
   await a.getByRole("button", { name: "Refresh inbox" }).click();
   await a
     .getByRole("button", {
-      name: "For making the last train feel like a party",
+      name: sent,
     })
     .click();
-  await a.locator('.story img[alt*="For making the last train"]').waitFor();
+  await a.locator('.story img[alt*="Night Bus"]').waitFor();
   const download = a.waitForEvent("download");
   await a.getByRole("button", { name: "Save PNG" }).click();
   const file = await download;

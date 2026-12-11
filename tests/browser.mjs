@@ -110,6 +110,13 @@ try {
     "paused",
   );
   await click(b, "Play moving awards");
+  await click(b, "Roll for the chat");
+  const firstRoll = await b.locator(".chat-roll-result p").innerText();
+  await click(b, "Roll again");
+  assert.notEqual(
+    await b.locator(".chat-roll-result p").innerText(),
+    firstRoll,
+  );
   await click(b, "Next award preview");
   await b.locator(".ticket h3").getByText("The Plan Maker").waitFor();
   await b.emulateMedia({ reducedMotion: "reduce" });
@@ -147,6 +154,15 @@ try {
   await a.locator("input[name=nickname]").fill("River");
   await click(a, "Create group");
   await show(a, "Weekend crew");
+  await click(a, "Roll a line");
+  await click(a, "Roll again");
+  const pick = await a.getByLabel("Suggested line").inputValue();
+  assert.ok(pick.length > 8);
+  await click(a, "Use this line");
+  await show(a, "Your line is in the recap.");
+  await click(a, "Edit your memory");
+  assert.equal(await a.getByLabel("Your memory").inputValue(), pick);
+  await click(a, "Remove memory");
   const link = a.url();
   cleanup = { id: new URL(link).hash.slice(3), context: a.context() };
   if (engine === "chromium") {
@@ -175,19 +191,14 @@ try {
   await a
     .getByRole("button", { name: "The Pancake MVP", exact: true })
     .waitFor();
-  for (const [p, friend] of [
-    [a, "Sky"],
-    [b, "River"],
-  ]) {
-    await click(p, "Vote on awards · 0/13");
-    if (p === b) {
-      await p.locator(".ballot-poster").waitFor();
-      await shot(b, "ballot");
-    }
-    await click(p, friend);
-    await show(p, "The Plan Maker");
-    await click(p, "Back");
-  }
+  await click(a, "Sky");
+  await show(a, "Vote saved. You can stop here.");
+  await click(b, "Vote on awards · 0/13");
+  await b.locator(".ballot-poster").waitFor();
+  await shot(b, "ballot");
+  await click(b, "River");
+  await show(b, "The Plan Maker");
+  await click(b, "Back");
   await a.reload();
   await show(a, "Weekend crew");
   await click(a, "The Pancake MVP");
