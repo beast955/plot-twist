@@ -31,10 +31,9 @@ const make = async (width, height) => {
         void window.reportPolicyViolation(e.effectiveDirective);
     }),
   );
-  const page = await ctx.newPage();
-  page.setDefaultTimeout(20000);
-  page.on("pageerror", (e) => errors.push(e.message));
-  return page;
+  ctx.setDefaultTimeout(20000);
+  ctx.on("weberror", (e) => errors.push(e.error().message));
+  return ctx.newPage();
 };
 const click = async (p, name) => {
   await p.bringToFront();
@@ -55,13 +54,16 @@ async function visitInvitation(page, link) {
   assert.equal(target.origin, base);
   assert.match(target.hash, /^#g\/[\w-]{22}$/);
   // An actual, separate origin, owned by this test. No invite leaves the local fixture.
+  const openInTab = engine === "webkit";
   invitePage = createServer((_req, res) => {
     res.writeHead(200, {
       "content-type": "text/html",
       "cache-control": "no-store",
     });
     res.end(
-      '<!doctype html><title>Invitation test</title><a href="' +
+      "<!doctype html><title>Invitation test</title><a " +
+        (openInTab ? 'target="_blank" rel="noopener" ' : "") +
+        'href="' +
         target.origin +
         "/" +
         target.hash +
@@ -70,7 +72,11 @@ async function visitInvitation(page, link) {
   });
   await new Promise((resolve) => invitePage.listen(0, "127.0.0.1", resolve));
   await page.goto("http://127.0.0.1:" + invitePage.address().port);
+  const opened = openInTab
+    ? page.context().waitForEvent("page")
+    : Promise.resolve(page);
   await page.getByRole("link", { name: "Open Plot Twist invitation" }).click();
+  return opened;
 }
 try {
   a = await make(1440, 950);
@@ -132,7 +138,7 @@ try {
     await click(a, "Copy invite link");
     assert.equal(await a.evaluate(() => navigator.clipboard.readText()), link);
   }
-  await visitInvitation(b, link);
+  b = await visitInvitation(b, link);
   await b.locator("input[name=nickname]").fill("Sky");
   await click(b, "Join group");
   await show(b, "Sky (you)");

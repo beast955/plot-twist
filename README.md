@@ -52,6 +52,8 @@ For a fresh project, link it in Vercel and add a Neon PostgreSQL database from S
 
 Build the app first. Run `npm ci --prefix tests/bench` and `npm test --prefix tests/bench` to start a disposable loopback PostgreSQL database and a local production server. Ports 3197 and 55439 must be available. The script seeds 40,000 groups of 25 synthetic members, checks concurrent reads and votes, verifies that 25 simultaneous ballots persist in one room, and checks throttling and recovery. This models one million stored memberships. Production capacity at 100,000 or one million simultaneous players remains unmeasured.
 
+The December 11 local run returned success for all 200 reads at 32 concurrent requests and all 200 mixed reads and votes at 64 concurrent requests. All 25 simultaneous ballots in one room persisted. A 400-request burst at 256 concurrency from one network returned 173 successes and 227 rate-limit responses. All 25 recovery reads succeeded in the next minute. These short local measurements do not establish sustained Vercel or Neon throughput. An earlier burst also encountered client connection errors.
+
 The browser suite can also run with `PLOT_TWIST_BROWSER=webkit` or `PLOT_TWIST_BROWSER=firefox` after the corresponding Playwright browser is installed. Each run exercises an invitation opened from a separate local website.
 
 ## Security checks
