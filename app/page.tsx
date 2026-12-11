@@ -1,4 +1,6 @@
 "use client";
+import { groupPhoto } from "../lib/shared";
+import { PhotoPicker } from "./photo-picker";
 import { RecapPrint } from "./recap-print";
 import { ThemeLamp } from "./theme-lamp";
 import { useState, useEffect, useRef, type FormEvent } from "react";
@@ -56,7 +58,7 @@ type Screen =
   | "missing";
 type Payload = Record<string, unknown>;
 async function request(data: Payload): Promise<Group> {
-  const r = await fetch("/api/group", {
+  const r = await fetch(data.photo ? "/api/group?upload=photo" : "/api/group", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -84,6 +86,8 @@ export default function App() {
     [notice, setNotice] = useState(""),
     [step, setStep] = useState(0);
   const [musicFirst, setMusicFirst] = useState(false);
+  const [draftPhoto, setDraftPhoto] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [coverName, setCoverName] = useState("");
   const [starter, setStarter] = useState("");
   const serial = useRef(0);
@@ -99,6 +103,7 @@ export default function App() {
     setBusy(false);
     history.pushState(null, "", "/");
     setGroup(undefined);
+    setDraftPhoto(null);
     go("home");
   }
   function remember(id: string) {
@@ -225,7 +230,7 @@ export default function App() {
     to: Screen = "group",
     message = "",
   ) {
-    if (busy) return;
+    if (busy || (action === "create" && photoBusy)) return;
     const n = ++serial.current;
     setBusy(true);
     setError("");
@@ -243,7 +248,10 @@ export default function App() {
         setNotice("Group deleted.");
         return;
       }
-      if (action === "create") history.pushState(null, "", "#g/" + data.id);
+      if (action === "create") {
+        setDraftPhoto(null);
+        history.pushState(null, "", "#g/" + data.id);
+      }
       remember(data.id);
       setGroup(data);
       if (action === "vote" && to === "vote") setStep(step + 1);
@@ -280,7 +288,7 @@ export default function App() {
       handler(new FormData(e.currentTarget));
     };
   const submit = (label: string) => (
-    <button className="primary wide" disabled={busy}>
+    <button className="primary wide" disabled={busy || photoBusy}>
       {busy ? "Saving…" : label}
     </button>
   );
@@ -373,6 +381,13 @@ export default function App() {
             ) : (
               <div className="editorial-spread">
                 <RecapPrint
+                  photo={
+                    screen === "create"
+                      ? draftPhoto
+                        ? "data:image/jpeg;base64," + draftPhoto
+                        : undefined
+                      : groupPhoto(g)
+                  }
                   art={
                     screen === "vote" || screen === "award"
                       ? "award"
@@ -420,6 +435,7 @@ export default function App() {
                       <form
                         onSubmit={form((d) =>
                           mutate("create", {
+                            ...(draftPhoto && { photo: draftPhoto }),
                             name: d.get("name"),
                             nickname: d.get("nickname"),
                             sharing: d.has("sharing"),
@@ -438,6 +454,12 @@ export default function App() {
                           />
                         </label>
                         {nickname}
+                        <PhotoPicker
+                          hasPhoto={!!draftPhoto}
+                          disabled={busy || photoBusy}
+                          onPhoto={setDraftPhoto}
+                          onProcessing={setPhotoBusy}
+                        />
                         {sharing}
                         <small>
                           Keep this browser’s cookies. They give you host
@@ -951,6 +973,21 @@ export default function App() {
                   {screen === "settings" && g.host && (
                     <>
                       <h2>Host settings</h2>
+                      <PhotoPicker
+                        hasPhoto={!!g.photoVersion}
+                        disabled={busy || photoBusy}
+                        onProcessing={setPhotoBusy}
+                        onPhoto={(photo) => {
+                          void mutate(
+                            "photo",
+                            { photo },
+                            "settings",
+                            photo
+                              ? "Group photo saved."
+                              : "Group photo removed.",
+                          );
+                        }}
+                      />
                       {!g.closed && (
                         <form
                           onSubmit={form((d) =>

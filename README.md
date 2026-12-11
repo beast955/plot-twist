@@ -4,6 +4,8 @@
 
 Mobile-first group awards and memory recap built with Next.js App Router, TypeScript, Motion, Zod, PostgreSQL and Canvas. Production uses Vercel and a Neon database in Singapore. The app needs no AI credentials, external font servers or paid services at runtime.
 
+Hosts can add a group photo when creating a room, then replace or remove it in Host settings. JPG, PNG and WebP files up to 12 MB are resized in the browser. The server validates and re-encodes the image as a metadata-free JPEG. Only members can retrieve it. It appears on the room cover and opening recap card, including that card’s PNG when sharing is enabled. Deleting a room deletes its photo.
+
 ## Personality palettes and music
 
 The [standalone palette](https://plottwist-recap.vercel.app/play) works immediately without a group or login. A friend opening a group invitation or personal award link can choose **Side quest**, **Soft spot**, or **On aux**. Each question comes with two ready answers. The dice picks a different question for the selected vibe. A group invitee can save an answer alongside their nickname in one submission. A personal award sender can select a line and send it anonymously. Custom writing and song-based lines sit under **Write your own or use a song**.

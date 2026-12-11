@@ -1,8 +1,9 @@
+import sharp from "sharp";
 import test from "node:test";
 import assert from "node:assert/strict";
 const base = process.env.BASE_URL || "http://127.0.0.1:3181";
 const call = async (data, cookie = "", status = 200, origin = base) => {
-  const res = await fetch(base + "/api/group", {
+  const res = await fetch(base + "/api/group" + (data.photo ? "?upload=photo" : ""), {
     method: "POST",
     body: JSON.stringify(data),
     headers: { origin, "Content-Type": "application/json", cookie },
@@ -57,6 +58,23 @@ test("private group lifecycle, concurrent updates, host permissions and erasure"
     const [b, c] = await Promise.all(
       ["Beta", "Gamma"].map((nickname) => act("join", "", { nickname })),
     );
+    const fixture = await sharp({create:{width:72,height:48,channels:3,background:"#fa3362"}}).jpeg().toBuffer();
+    const photo = fixture.toString("base64");
+    const image = (cookie = "") => fetch(base + "/api/group?id=" + id, {headers:{cookie}});
+    await act("photo", b.cookie, {photo}, 403);
+    await act("photo", a.cookie, {photo:"bm90LWEtcGhvdG8="}, 400);
+    const first = await act("photo", a.cookie, {photo});
+    assert.ok(first.body.photoVersion);
+    assert.equal((await image()).status,404);
+    assert.equal((await act("read","")).body.photoVersion,undefined);
+    const memberPhoto = await image(b.cookie);
+    assert.equal(memberPhoto.status,200);
+    const meta = await sharp(Buffer.from(await memberPhoto.arrayBuffer())).metadata();
+    assert.deepEqual([meta.format,meta.width,meta.height],["jpeg",72,48]);
+    assert.notEqual((await act("photo", a.cookie, {photo})).body.photoVersion,first.body.photoVersion);
+    await act("photo", a.cookie, {photo:null});
+    assert.equal((await image(b.cookie)).status,404);
+    await act("photo", a.cookie, {photo});
     await act("join", "", { nickname: "beTA" }, 409);
     await act("settings", b.cookie, { locked: true, sharing: false }, 403);
     await act("delete", c.cookie, {}, 403);

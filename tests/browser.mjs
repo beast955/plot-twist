@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { chromium, firefox, webkit } from "playwright";
 import { createServer } from "node:http";
 import assert from "node:assert/strict";
@@ -146,7 +147,7 @@ try {
   await click(b, "Next award preview");
   await b.locator(".ticket h3").getByText("The Plan Maker").waitFor();
   await b.emulateMedia({ reducedMotion: "reduce" });
-  await click(b, "See a sample");
+  await click(b, "Play the sample recap");
   await b.locator(".story img").waitFor();
   await b.keyboard.press("ArrowRight");
   await b.locator('.story img[alt*="Hype"]').waitFor();
@@ -178,6 +179,9 @@ try {
   await click(a, "Create a group");
   await a.locator("input[name=name]").fill("Weekend crew");
   assert.equal(await a.locator(".print-title strong").innerText(), "Weekend crew");
+  const fixture = await sharp({create:{width:320,height:180,channels:3,background:"#e93273"}}).png().toBuffer();
+  await a.getByLabel("Group photo (optional)").setInputFiles({name:"crew.png",mimeType:"image/png",buffer:fixture});
+  await a.locator('.recap-print img[src^="data:image/jpeg"]').waitFor();
   await shot(a, "create-print");
   await a.locator("input[name=nickname]").fill("River");
   await click(a, "Create group");
@@ -208,6 +212,8 @@ try {
   await b.locator(".vibe-answer").last().click();
   await click(b, "Join & save my pick");
   await show(b, "Sky (you)");
+  await b.locator('.recap-print img[alt="Your group photo"]').evaluate(img=>img.decode());
+
   await a.reload();
   await show(a, "Sky");
   assert.equal(await b.getByLabel("Host settings").count(), 0);
@@ -258,6 +264,12 @@ try {
   await click(a, "Reveal recap");
   await a.locator(".story img").waitFor();
   await shot(a, "story");
+  const coverPixel = await a.locator(".story img").evaluate(async img => {
+    await img.decode(); const canvas = document.createElement("canvas");
+    canvas.width = 1080; canvas.height=1920; const ctx=canvas.getContext("2d");
+    ctx.drawImage(img,0,0); return [...ctx.getImageData(540,438,1,1).data];
+  });
+  assert.ok(coverPixel[0]>200 && coverPixel[1]<90 && coverPixel[2]>80, "opening PNG includes uploaded photo");
   await b.reload();
   await click(b, "Play recap");
   await click(b, "Next");

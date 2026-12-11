@@ -6,10 +6,12 @@ export function RecapPrint({
   caption = "Group recap",
   children,
   art = "photo",
+  photo,
 }: {
   title: string;
   caption?: string;
   children?: ReactNode;
+  photo?: string;
   art?: "photo" | "award" | "dice";
 }) {
   const Icon = art === "award" ? Award : Dices;
@@ -17,8 +19,10 @@ export function RecapPrint({
     <figure className={"recap-print print-" + art}>
       {art === "photo" ? (
         <img
-          src="/friendship-print.jpg"
-          alt="Eight friends with their arms around one another, looking out over the water."
+          src={photo || "/friendship-print.jpg"}
+          alt={
+            photo ? "Your group photo" : "Eight friends overlooking the water."
+          }
           width="1500"
           height="844"
         />

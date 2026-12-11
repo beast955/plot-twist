@@ -35,6 +35,7 @@ export type Group = AwardDeck & {
   sharing: boolean;
   member?: Member;
   host?: boolean;
+  photoVersion?: string;
   members?: Member[];
   votes?: Record<string, string>;
   memory?: string;
@@ -43,3 +44,9 @@ export type Group = AwardDeck & {
   memories?: string[];
 };
 export const codePattern = /^[A-Za-z0-9_-]{22}$/;
+
+export function groupPhoto(group?: Group) {
+  return group?.photoVersion
+    ? "/api/group?id=" + group.id + "&photo=" + group.photoVersion
+    : undefined;
+}

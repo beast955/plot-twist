@@ -26,7 +26,7 @@ export function reply(data: unknown, status = 200) {
 }
 export const error = (message: string, status = 400) =>
   reply({ error: message }, status);
-export async function readInput(req: NextRequest) {
+export async function readInput(req: NextRequest, maxBytes = 4096) {
   const origin = req.headers.get("origin");
   if (
     !origin ||
@@ -38,7 +38,7 @@ export async function readInput(req: NextRequest) {
       "application/json"
   )
     return error("Use the Plot Twist website for this request.", 403);
-  if (Number(req.headers.get("content-length")) > 4096)
+  if (Number(req.headers.get("content-length")) > maxBytes)
     return error("Request too large.", 413);
   const db = await store(),
     slot = Math.floor(Date.now() / 60000);
@@ -60,7 +60,7 @@ export async function readInput(req: NextRequest) {
     return error("Too many requests. Try again in a minute.", 429);
   const reader = req.body?.getReader();
   if (!reader) return error("Missing data.");
-  const buffer = new Uint8Array(4096);
+  const buffer = new Uint8Array(maxBytes);
   let size = 0;
   while (true) {
     const { done, value } = await reader.read();

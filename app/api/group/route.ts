@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomBytes, randomInt } from "node:crypto";
+import sharp from "sharp";
+import { store } from "../../../lib/store";
 import { z } from "zod";
 import {
   awards,
@@ -18,12 +20,18 @@ const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const random = (n = 16) => randomBytes(n).toString("base64url");
 const nickname = clean(24),
   id = z.string().regex(codePattern);
+const encodedPhoto = z
+  .string()
+  .min(8)
+  .max(480000)
+  .regex(/^[A-Za-z0-9+/]+={0,2}$/);
 const command = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("create"),
     name: clean(40),
     nickname,
     sharing: z.boolean(),
+    photo: encodedPhoto.optional(),
   }),
   z.strictObject({
     action: z.literal("join"),
@@ -32,6 +40,11 @@ const command = z.discriminatedUnion("action", [
     starter: clean(180).optional(),
   }),
   z.strictObject({ action: z.literal("read"), id }),
+  z.strictObject({
+    action: z.literal("photo"),
+    id,
+    photo: encodedPhoto.nullable(),
+  }),
   z.strictObject({
     action: z.literal("musicProfile"),
     id,
@@ -69,6 +82,7 @@ type Room = Pick<
   "id" | "name" | "closed" | "locked" | "sharing" | "results" | "memories"
 > &
   AwardDeck & {
+    photoVersion?: string;
     people: (Member & { key: string })[];
     ballots: Record<string, Record<string, string>>;
     notes: Record<string, string>;
@@ -85,6 +99,7 @@ function view(r: Room, token: string, set = false) {
   const { id, name, closed, locked, sharing } = r;
   const data: Group = { id, name, closed, locked, sharing };
   if (me) {
+    if (r.photoVersion) data.photoVersion = r.photoVersion;
     data.awardDeck = [...groupAwards(r)];
     data.customCount = r.customCount ?? 0;
     data.host = me === r.people[0];
@@ -140,23 +155,77 @@ function close(room: Room) {
   room.notes = {};
   room.closed = room.locked = true;
 }
+export async function GET(req: NextRequest) {
+  const id = req.nextUrl.searchParams.get("id") || "";
+  const token = req.cookies.get("gl_" + id)?.value;
+  if (!codePattern.test(id) || !token) return error("Photo unavailable.", 404);
+  try {
+    const db = await store();
+    const row = await db.read(id);
+    if (!row) return error("Photo unavailable.", 404);
+    const room = JSON.parse(row.body) as Room;
+    if (!room.photoVersion || !match(room, token))
+      return error("Photo unavailable.", 404);
+    const image = await db.readPhoto(id);
+    if (!image) return error("Photo unavailable.", 404);
+    return new Response(new Uint8Array(Buffer.from(image, "base64")), {
+      headers: {
+        "Content-Type": "image/jpeg",
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  } catch {
+    return error("Photo temporarily unavailable.", 503);
+  }
+}
+async function cleanPhoto(encoded: string) {
+  const source = sharp(Buffer.from(encoded, "base64"), {
+    limitInputPixels: 2000000,
+  });
+  if ((await source.metadata()).format !== "jpeg") throw Error("Expected JPEG");
+  return (
+    await source
+      .rotate()
+      .resize({
+        width: 1000,
+        height: 1000,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .jpeg({ quality: 82 })
+      .toBuffer()
+  ).toString("base64");
+}
 export async function POST(req: NextRequest) {
   try {
-    const input = await readInput(req);
+    const uploading = req.nextUrl.searchParams.get("upload") === "photo";
+    const input = await readInput(req, uploading ? 482000 : 4096);
     if (input instanceof NextResponse) return input;
     const { db, hits, raw } = input;
     const parsed = command.safeParse(raw);
     if (!parsed.success)
       return error("Check the length and characters in each field.");
     const c = parsed.data;
+    if (uploading && c.action !== "photo" && c.action !== "create")
+      return error("Invalid photo request.");
     if (c.action !== "read" && (await hits("write")) > 90)
       return error("Please wait a minute before trying again.", 429);
     if (c.action === "create") {
       if ((await hits("create")) > 8)
         return error("Group limit reached. Try again in a minute.", 429);
+      let photo: string | undefined;
+      if (c.photo) {
+        try {
+          photo = await cleanPhoto(c.photo);
+        } catch {
+          return error("Choose a valid photo.");
+        }
+      }
       const token = random(32);
       const room: Room = {
         id: random(),
+        ...(photo && { photoVersion: random(8) }),
         name: c.name,
         sharing: c.sharing,
         closed: false,
@@ -167,7 +236,7 @@ export async function POST(req: NextRequest) {
         notes: {},
       };
       add(room, c.nickname, token);
-      if (!(await db.insert(room.id, JSON.stringify(room))))
+      if (!(await db.insert(room.id, JSON.stringify(room), photo)))
         return error("Try creating your group again.", 409);
       return view(room, token, true);
     }
@@ -179,6 +248,23 @@ export async function POST(req: NextRequest) {
       return row
         ? view(JSON.parse(row.body) as Room, session)
         : error("This group no longer exists or the invite is invalid.", 404);
+    }
+    let storedPhoto: string | null = null;
+    if (c.action === "photo" && c.photo) {
+      const current = await db.read(c.id);
+      if (
+        !current ||
+        (JSON.parse(current.body) as Room).people[0]?.key !==
+          hash("session:" + session)
+      )
+        return error("Only the host can change the photo.", 403);
+      if ((await hits("photo")) > 15)
+        return error("Please wait before changing the photo again.", 429);
+      try {
+        storedPhoto = await cleanPhoto(c.photo);
+      } catch {
+        return error("Choose a valid photo.");
+      }
     }
     // Lock just this room until the validated change commits.
     return await db.change(c.id, (row, save) => {
@@ -208,10 +294,16 @@ export async function POST(req: NextRequest) {
       } else {
         if (!me) return error("Join this group first.", 403);
         if (
-          ["settings", "delete", "reveal"].includes(c.action) &&
+          ["settings", "delete", "reveal", "photo"].includes(c.action) &&
           me !== room.people[0]
         )
           return error("Only the host can do that.", 403);
+        if (c.action === "photo") {
+          if (storedPhoto) room.photoVersion = random(8);
+          else delete room.photoVersion;
+          save(JSON.stringify(room), storedPhoto);
+          return view(room, token);
+        }
         if (c.action === "delete") {
           save(null);
           const res = reply({ deleted: true });

@@ -2051,16 +2051,16 @@ input:not([type="checkbox"]) {
 
 /* Full-width program pages. The photograph and form share one spread. */
 :root {
-  --paper: #fbf6e9;
-  --surface: #fffbf1;
+  --paper: #fffaf1;
+  --surface: #fffdf7;
   --hero: #e7efe4;
   --wash: #eaf0e4;
-  --blue: #215950;
-  --ink: #202e28;
+  --blue: #087875;
+  --ink: #18383b;
   --muted: #4f6056;
   --edge: #6b8477;
   --line: #bcc9b8;
-  --butter: #f7e7bb;
+  --butter: #ffdf83;
   --gutter: clamp(18px, 5.8vw, 110px);
 }
 :root[data-theme="dark"] {
@@ -2084,7 +2084,7 @@ body:before {
   background: repeating-linear-gradient(
     115deg,
     transparent 0 13vw,
-    #9bb7a333 14vw,
+    #b0d6cb26 14vw,
     transparent 17vw 24vw
   );
   opacity: 0.48;
@@ -2552,4 +2552,34 @@ body:before {
     right: 6%;
     bottom: -11%;
   }
+}
+
+:root[data-theme="light"] .premiere .dice-roll {
+  background: #ffddba;
+  border-color: #dfa781;
+}
+:root[data-theme="light"] .filmstrip {
+  background: #fff0bc;
+}
+:root[data-theme="light"] .strip-loop svg {
+  color: #bd513d;
+}
+:root[data-theme="light"] .lineup {
+  background: #175b5c;
+}
+.photo-picker {
+  margin: 8px 0;
+}
+.photo-picker input[type="file"] {
+  padding: 8px;
+  background: var(--surface);
+}
+.photo-picker input::file-selector-button {
+  border: 0;
+  border-radius: 4px;
+  background: #b8e5dd;
+  padding: 8px;
+  color: #193b3b;
+  font: inherit;
+  cursor: pointer;
 }

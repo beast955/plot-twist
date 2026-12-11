@@ -1,0 +1,350 @@
+.art {
+  width: 78%;
+  justify-self: center;
+  position: relative;
+  isolation: isolate;
+  transform-origin: 50% 70%;
+}
+.backprint {
+  background: var(--surface);
+  padding: 4%;
+  box-shadow:
+    0 3px 5px #31220b19,
+    0 16px 33px #392a131c,
+    0 0 1px #5146295c;
+  transform: rotate(7deg);
+  position: relative;
+}
+.backprint {
+  position: absolute;
+  inset: 4% 1% 0 -2%;
+  transform: rotate(-8deg);
+  background: white;
+}
+.backprint:before {
+  position: absolute;
+  inset: 4% 4% 15%;
+  content: "";
+  background: linear-gradient(
+    145deg,
+    #89b7e1 0%,
+    #b2d2e6 28%,
+    #fac189 52%,
+    #694937 61%,
+    #343931 80%
+  );
+}
+.sticker {
+  position: absolute;
+  width: 28%;
+  bottom: 6%;
+  left: -14%;
+  filter: drop-shadow(1px 4px 3px #0002);
+  transform: rotate(-8deg);
+}
+.rays {
+  position: absolute;
+  right: -21%;
+  width: 19%;
+  top: -7%;
+  color: var(--blue);
+  transform: rotate(12deg);
+}
+@media (max-width: 1030px) {
+  .art {
+    width: 76%;
+  }
+}
+@media (max-width: 800px) {
+  .art {
+    width: min(70%, 355px);
+    margin-top: 62px;
+  }
+}
+@media (max-width: 540px) {
+  .art {
+    margin-top: 50px;
+    width: 72%;
+  }
+}
+@media (max-width: 540px) {
+  .sticker {
+    left: -16%;
+  }
+}
+.cinema-art .backprint {
+  inset: 2% 1% 0 -2%;
+  transform: rotate(-7deg);
+  background: repeating-linear-gradient(
+    145deg,
+    #85ced1 0 12px,
+    #c4e8de 12px 24px
+  );
+  border: 2px solid #193b3b;
+  border-radius: 7px;
+  box-shadow: 4px 8px 0 #36224324;
+}
+.cinema-art .backprint:before {
+  display: none;
+}
+.film-poster {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 0.93;
+  overflow: hidden;
+  border: 8px solid #fffcf3;
+  outline: 1px solid #51405d3d;
+  border-radius: 5px;
+  transform: rotate(5deg);
+  background: #231733;
+  box-shadow: 0 8px 20px #3e294440;
+  color: white;
+  text-align: left;
+  isolation: isolate;
+}
+.film-poster:enabled:active {
+  transform: rotate(3deg) scale(0.985);
+}
+.film-poster:focus-visible {
+  outline: 4px solid #173736;
+  outline-offset: 6px;
+}
+.film-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.45s;
+}
+.film-poster:hover img {
+  transform: scale(1.04);
+}
+.film-poster:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    #132f31e8 0,
+    transparent 53%,
+    #162c3038 100%
+  );
+}
+.film-year {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  font:
+    800 0.85rem "DM Sans Variable",
+    sans-serif;
+  letter-spacing: 0.17em;
+  border: 1.5px solid #fff8;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+.poster-credits {
+  position: absolute;
+  left: 8%;
+  bottom: 7%;
+  display: grid;
+  gap: 6px;
+}
+.poster-credits small {
+  color: #ffe0a3;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+}
+.poster-credits strong {
+  font:
+    italic 400 clamp(2.5rem, 5vw, 4.8rem)/0.82 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  color: #fff5dc;
+}
+.poster-play {
+  position: absolute;
+  bottom: 7%;
+  right: 5%;
+  border-radius: 30px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  background: #ffdf88;
+  color: #193b3b;
+  padding: 7px 11px;
+  font-size: 0.78rem;
+}
+.cinema-art .sticker {
+  width: 22%;
+  left: -12%;
+  bottom: 33%;
+  transform: rotate(-15deg);
+}
+.film-spark {
+  position: absolute;
+  right: -9%;
+  bottom: 21%;
+  color: #ffbc99;
+  font-size: clamp(3rem, 6vw, 5rem);
+  line-height: 1;
+  -webkit-text-stroke: 1.5px #193b3b;
+  filter: drop-shadow(2px 3px 0 white);
+}
+.cinema-art .rays {
+  color: #8837af;
+}
+@media (max-width: 800px) {
+  .art {
+    margin-top: 53px;
+  }
+}
+@media (max-width: 540px) {
+  .art {
+    width: 74%;
+  }
+  .film-poster {
+    border-width: 6px;
+  }
+  .poster-play {
+    font-size: 0.67rem;
+    padding: 6px 8px;
+  }
+  .poster-play svg {
+    width: 12px;
+  }
+  .film-year {
+    font-size: 0.67rem;
+    top: 10px;
+    left: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-poster:hover img {
+    transform: none;
+  }
+}
+.premiere .rays {
+  color: #ffbc99;
+}
+.premiere .film-poster {
+  transform: rotate(4deg);
+}
+.premiere .film-year {
+  color: white;
+  background: #1b3437a8;
+}
+.premiere .cinema-art {
+  width: min(79%, 405px);
+}
+.premiere .backprint {
+  box-shadow: 9px 13px 0 #160b2955;
+}
+@media (max-width: 800px) {
+  .premiere .cinema-art {
+    width: min(69%, 330px);
+    margin-top: 32px;
+  }
+}
+@media (max-width: 540px) {
+  .premiere .poster-play {
+    top: 10px;
+    right: 8px;
+    bottom: auto;
+  }
+}
+.premiere .rays {
+  color: var(--blue);
+}
+.premiere .cinema-art {
+  width: min(87%, 425px);
+}
+.cinema-art .backprint {
+  background: repeating-linear-gradient(90deg, #faaf89 0 5px, #ffdbaf 5px 11px);
+  box-shadow: 5px 7px 0 #214e4733;
+}
+.cinema-art:after {
+  content: "";
+  position: absolute;
+  width: 28%;
+  height: 8%;
+  top: -2%;
+  left: 33%;
+  transform: rotate(-8deg);
+  pointer-events: none;
+  opacity: 0.92;
+  background: repeating-linear-gradient(90deg, #ebc56a 0 2px, #ffe39d 2px 6px);
+  clip-path: polygon(
+    0 3%,
+    100% 0,
+    97% 26%,
+    100% 48%,
+    97% 72%,
+    100% 100%,
+    0 96%,
+    3% 70%,
+    0 48%,
+    3% 27%
+  );
+}
+.cinema-art .cassette {
+  width: 31%;
+  bottom: 8%;
+  left: -17%;
+  pointer-events: none;
+  animation: cassette-float 4s ease-in-out infinite alternate;
+}
+.reel-spokes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wind-reel 3s linear infinite;
+}
+@keyframes wind-reel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cassette-float {
+  from {
+    transform: translateY(0) rotate(-16deg);
+  }
+  to {
+    transform: translateY(-6px) rotate(-11deg);
+  }
+}
+.paper-plane {
+  position: absolute;
+  width: 35%;
+  top: -9%;
+  left: -21%;
+  pointer-events: none;
+  color: var(--blue);
+  overflow: visible;
+}
+.plane-fold {
+  animation: glide 4.8s ease-in-out infinite alternate;
+}
+@keyframes glide {
+  from {
+    transform: translate(-3px, 3px);
+  }
+  to {
+    transform: translate(6px, -3px);
+  }
+}
+.film-spark,
+.rays {
+  pointer-events: none;
+}
+@media (max-width: 800px) {
+  .premiere .cinema-art {
+    width: min(74%, 330px);
+    margin-top: 45px;
+  }
+}

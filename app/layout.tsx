@@ -2,6 +2,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "@fontsource/caveat/latin-700.css";
 import "./style.css";
+import "./sample-poster.css";
 import { cookies } from "next/headers";
 import { ThemeProvider } from "./theme-lamp";
 import { connection } from "next/server";

@@ -8,9 +8,10 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import { groupAwards, type Group } from "../lib/shared";
+import { groupPhoto, groupAwards, type Group } from "../lib/shared";
 
 type Story = {
+  photo?: string;
   tag: string;
   title: string;
   caption: string;
@@ -75,6 +76,17 @@ async function drawCard(story: Story, index: number) {
     }
   }
   ctx.restore();
+  let photo: HTMLImageElement | undefined;
+  if (story.photo) {
+    const img = new Image();
+    img.src = story.photo;
+    try {
+      await img.decode();
+      photo = img;
+    } catch {
+      /* The host may have removed the photo. */
+    }
+  }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = fg;
@@ -93,32 +105,41 @@ async function drawCard(story: Story, index: number) {
   ctx.lineTo(995, 195);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.save();
-  ctx.translate(540, 438);
-  ctx.rotate(-0.18);
-  ctx.fillStyle = accent;
-  ctx.beginPath();
-  for (let i = 0; i < 40; i++) {
-    const r = i % 2 ? 127 : 157;
-    ctx.lineTo(
-      r * Math.cos((i * Math.PI) / 20),
-      r * Math.sin((i * Math.PI) / 20),
-    );
+  if (photo) {
+    const scale = Math.min(900 / photo.naturalWidth, 426 / photo.naturalHeight);
+    const w = photo.naturalWidth * scale,
+      h = photo.naturalHeight * scale;
+    ctx.fillStyle = "#fffaf1";
+    ctx.fillRect((1080 - w) / 2 - 8, 438 - h / 2 - 8, w + 16, h + 16);
+    ctx.drawImage(photo, (1080 - w) / 2, 438 - h / 2, w, h);
+  } else {
+    ctx.save();
+    ctx.translate(540, 438);
+    ctx.rotate(-0.18);
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    for (let i = 0; i < 40; i++) {
+      const r = i % 2 ? 127 : 157;
+      ctx.lineTo(
+        r * Math.cos((i * Math.PI) / 20),
+        r * Math.sin((i * Math.PI) / 20),
+      );
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = bg;
+    ctx.lineWidth = 14;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    for (const x of [-37, 37]) {
+      ctx.moveTo(x, -43);
+      ctx.lineTo(x, -12);
+    }
+    ctx.moveTo(-64, 20);
+    ctx.bezierCurveTo(-34, 94, 38, 94, 64, 20);
+    ctx.stroke();
+    ctx.restore();
   }
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = bg;
-  ctx.lineWidth = 14;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  for (const x of [-37, 37]) {
-    ctx.moveTo(x, -43);
-    ctx.lineTo(x, -12);
-  }
-  ctx.moveTo(-64, 20);
-  ctx.bezierCurveTo(-34, 94, 38, 94, 64, 20);
-  ctx.stroke();
-  ctx.restore();
   ctx.fillStyle = fg;
   font(38);
   ctx.fillText(story.tag.toUpperCase(), 540, 701, 935);
@@ -219,7 +240,12 @@ export function Recap({
     const awards = groupAwards(group);
     const name = group?.name || "The Sunday Club";
     return [
-      { tag: "Our year together", title: name, caption: "What a year we had!" },
+      {
+        photo: groupPhoto(group),
+        tag: "Our year together",
+        title: name,
+        caption: "What a year we had!",
+      },
       ...(
         group?.results || [
           { index: 0, winners: ["Mira"] },
