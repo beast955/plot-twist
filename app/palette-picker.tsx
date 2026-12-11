@@ -48,6 +48,7 @@ export function PalettePicker({
     [index, setIndex] = useState(0),
     [spin, setSpin] = useState(0),
     [more, setMore] = useState<string[]>(),
+    [ready, setReady] = useState(false),
     [available, setAvailable] = useState(false),
     [waiting, setWaiting] = useState(false),
     [notice, setNotice] = useState("");
@@ -58,6 +59,7 @@ export function PalettePicker({
   const [question, ...answers] = cards[index];
   useEffect(() => {
     let mounted = true;
+    setReady(true);
     if (!musicFirst) {
       try {
         const saved = localStorage.getItem("pt-vibe");
@@ -155,7 +157,7 @@ export function PalettePicker({
               type="button"
               key={v}
               aria-pressed={vibe === v}
-              disabled={disabled || waiting}
+              disabled={!ready || disabled || waiting}
               onClick={() => chooseVibe(v)}
             >
               <Icon size={17} />
@@ -171,7 +173,7 @@ export function PalettePicker({
           aria-label="Roll a new question"
           title="Roll a new question"
           onClick={roll}
-          disabled={disabled || waiting}
+          disabled={!ready || disabled || waiting}
         >
           <motion.span
             key={spin}
@@ -190,7 +192,7 @@ export function PalettePicker({
             key={line}
             className="vibe-answer"
             aria-pressed={value === line}
-            disabled={disabled || waiting}
+            disabled={!ready || disabled || waiting}
             onClick={() => onPick(line)}
           >
             <span>{line}</span>
@@ -203,7 +205,7 @@ export function PalettePicker({
           type="button"
           className="song-toggle"
           onClick={remix}
-          disabled={disabled || waiting}
+          disabled={!ready || disabled || waiting}
         >
           <Sparkles size={15} />
           {waiting ? "Remixing…" : "Remix these choices on device"}

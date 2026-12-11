@@ -110,7 +110,7 @@ try {
   assert.ok(lastPick && lastPick.y + lastPick.height <= b.viewportSize().height);
   await shot(b, "mobile-palette");
   await b.locator(".vibe-answer").first().click();
-  assert.ok(await b.getByRole("button", { name: "Share my line" }).isEnabled());
+  await b.getByRole("button", { name: "Share my line", disabled: false }).waitFor();
   await b.goto(base);
   await click(b, "Pause moving awards");
   assert.equal(
