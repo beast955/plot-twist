@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useRef,
   useState,
   type ReactNode,
@@ -38,10 +39,13 @@ export function ThemeLamp() {
   const origin = useRef<number | null>(null);
   const pulled = useRef(false);
   const [stretch, setStretch] = useState(0);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const label = dark ? "Switch to light theme" : "Switch to dark theme";
   return (
     <button
       className="theme-lamp"
+      disabled={!ready}
       aria-label={label}
       title={label}
       onPointerDown={(e) => {
