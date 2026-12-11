@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { awards } from "../lib/shared";
+import { crewAwards as awards } from "../lib/shared";
 import { artColors, AwardStamp } from "./award-art";
 export function AwardPreview() {
   const [index, setIndex] = useState(0);

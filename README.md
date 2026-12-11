@@ -24,8 +24,8 @@ Open [/awards](https://plottwist-recap.vercel.app/awards), enter a nickname and 
 
 1. Choose **Create a group**, enter a group name and nickname, and decide whether members can export cards.
 2. Save the invite and send it to trusted friends. Use the same browser for the entire game. The host cookie is the only host credential. Clearing it or using a private window that closes will lose host access.
-3. Tap the settings icon to pause new joins once everyone is in. Each member can use **Create an award** to add a title and voting question to the shared ballot. New hosts can choose one award for the whole round or one category per member, up to 30. A custom award takes an unused category slot. Groups created before this update keep their existing ballots. Tap a custom award in the room to vote directly on it. Each member can vote once per award, revise picks and add or remove one memory. A single vote is enough to participate. The recap plays an original instrumental with a mute control.
-4. After at least two people vote, the host can close voting and reveal. This permanently freezes membership and submissions. Ties produce a card for each joint winner. Unvoted categories are skipped.
+3. Choose a friend in the room. Pick any of the 30 titles or write a custom title. Optionally attach a Spotify track link. Save and stop there, or give a title to another friend. You can edit each gift until reveal.
+4. One title unlocks the host’s reveal. Cards show the recipient and title without the sender. Two-person groups can infer who sent a gift. Older ballots remain in the recap alongside new titles. Cards rotate through four original music cues. Attached songs open in Spotify.
 5. Members reopen the original link in the same browser to replay. Swipe, tap either side, or use the left and right arrow keys to change cards. Escape returns to the group. **Save PNG** makes a 1080 × 1920 image. **Share** opens the system file share sheet where supported and downloads elsewhere. The host can permanently delete the group from settings.
 
 ## Local development and verification

@@ -9,6 +9,8 @@ import {
   groupAwards,
   maxCustomAwards,
   type AwardDeck,
+  type TitlePick,
+  type TitleCard,
   codePattern,
   type Group,
   type Member,
@@ -60,6 +62,16 @@ const command = z.discriminatedUnion("action", [
     url: z.string().max(1000),
   }),
   z.strictObject({
+    action: z.literal("giveTitle"),
+    id,
+    target: id,
+    title: clean(40),
+    track: z
+      .string()
+      .regex(/^[A-Za-z0-9]{22}$/)
+      .optional(),
+  }),
+  z.strictObject({
     action: z.literal("addAward"),
     id,
     slot: z.number().int().min(0).max(29).optional(),
@@ -94,6 +106,8 @@ type Room = Pick<
 > &
   AwardDeck & {
     photoVersion?: string;
+    titlePicks?: Record<string, Record<string, TitlePick>>;
+    titleCards?: TitleCard[];
     people: (Member & { key: string })[];
     ballots: Record<string, Record<string, string>>;
     notes: Record<string, string>;
@@ -113,6 +127,12 @@ function availableSlots(room: Room) {
     !used.has(i) && !room.customSlots?.includes(i) ? [i] : [],
   );
 }
+function participation(room: Room) {
+  const ballots = Object.keys(room.ballots);
+  const entries = new Set([...ballots, ...Object.keys(room.titlePicks ?? {})])
+    .size;
+  return { entries, canReveal: entries >= (ballots.length ? 2 : 1) };
+}
 function view(r: Room, token: string, set = false) {
   const me = match(r, token);
   const { id, name, closed, locked, sharing } = r;
@@ -123,7 +143,8 @@ function view(r: Room, token: string, set = false) {
     data.customCount = r.customCount ?? 0;
     data.awardMode = r.awardMode;
     data.customSlots = r.customSlots;
-    if (!closed && r.awardMode) data.availableSlots = availableSlots(r);
+    if (!closed && r.awardMode && r.awardMode !== "titles")
+      data.availableSlots = availableSlots(r);
     data.host = me === r.people[0];
     data.member = { id: me.id, name: me.name };
     data.members = r.people.map(({ name, id, profiles }) => ({
@@ -132,12 +153,14 @@ function view(r: Room, token: string, set = false) {
       ...(profiles && { profiles }),
     }));
     if (closed) {
+      data.titleCards = r.titleCards;
       data.results = r.results;
       data.memories = r.memories;
     } else {
       data.votes = r.ballots[ballot(token)] || {};
       data.memory = r.notes[note(token)] || "";
-      data.entries = Object.keys(r.ballots).length;
+      data.myTitles = r.titlePicks?.[ballot(token)] ?? {};
+      Object.assign(data, participation(r));
     }
   }
   const response = reply(data);
@@ -167,6 +190,27 @@ function close(room: Room) {
       .map((p) => p.name);
     return high ? [{ index, winners }] : [];
   });
+  const gifts = Object.values(room.titlePicks ?? {});
+  room.titleCards = room.people.flatMap((person) => {
+    const cards = new Map<string, TitleCard>();
+    for (const picks of gifts) {
+      const pick = picks[person.id];
+      if (!pick) continue;
+      const key = pick.title.toLowerCase();
+      const card = cards.get(key) ?? {
+        recipient: person.name,
+        title: pick.title,
+        tracks: [],
+      };
+      if (pick.track && !card.tracks.includes(pick.track))
+        card.tracks.push(pick.track);
+      cards.set(key, card);
+    }
+    return [...cards.values()]
+      .map((card) => ({ ...card, tracks: card.tracks.sort() }))
+      .sort((a, b) => a.title.localeCompare(b.title));
+  });
+  delete room.titlePicks;
   const notes = Object.values(room.notes);
   for (let i = notes.length - 1; i > 0; i--) {
     const j = randomInt(i + 1);
@@ -253,8 +297,8 @@ export async function POST(req: NextRequest) {
         closed: false,
         locked: false,
         people: [],
-        awardDeck: [awards[c.firstAward ?? 0]],
-        awardMode: c.awardMode ?? "crew",
+        awardDeck: c.awardMode ? [awards[c.firstAward ?? 0]] : [...crewAwards],
+        awardMode: c.awardMode ?? "titles",
         customSlots: [],
         ballots: {},
         notes: {},
@@ -365,6 +409,21 @@ export async function POST(req: NextRequest) {
           room.locked = c.locked;
           room.sharing = c.sharing;
         }
+        if (c.action === "giveTitle") {
+          if (c.target === me.id || !room.people.some((p) => p.id === c.target))
+            return error("Choose a friend in this group.");
+          const picks = (room.titlePicks ??= {});
+          const mine = (picks[ballot(token)] ??= {});
+          mine[c.target] = {
+            title: c.title,
+            ...(c.track && { track: c.track }),
+          };
+        }
+        if (
+          room.awardMode === "titles" &&
+          (c.action === "vote" || c.action === "addAward")
+        )
+          return error("Choose a friend, then give them a title.", 409);
         if (c.action === "addAward") {
           const deck = groupAwards(room);
           if ((room.customCount ?? 0) >= maxCustomAwards)
@@ -412,9 +471,11 @@ export async function POST(req: NextRequest) {
           else delete room.notes[note(token)];
         }
         if (c.action === "reveal") {
-          if (Object.keys(room.ballots).length < 2)
+          if (!participation(room).canReveal)
             return error(
-              "At least two people need to vote before the reveal.",
+              Object.keys(room.ballots).length
+                ? "One more friend needs to participate before the reveal."
+                : "Give someone a title before revealing the recap.",
               409,
             );
           close(room);

@@ -8,11 +8,12 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import { RecapSoundButton } from "./recap-music";
+import { RecapSoundButton, changeScore, stopScore } from "./recap-music";
 import { groupPhoto, groupAwards, type Group } from "../lib/shared";
 
 type Story = {
   photo?: string;
+  tracks?: string[];
   tag: string;
   title: string;
   caption: string;
@@ -239,6 +240,12 @@ export function Recap({
     if (singleCard) return [singleCard];
     const awards = groupAwards(group);
     const name = group?.name || "The Sunday Club";
+    const titles = group
+      ? (group.titleCards ?? [])
+      : [
+          { title: "The Hype Machine", recipient: "Mira", tracks: [] },
+          { title: "The Memory Keeper", recipient: "Dev", tracks: [] },
+        ];
     return [
       {
         photo: groupPhoto(group),
@@ -246,12 +253,14 @@ export function Recap({
         title: name,
         caption: "What a year we had!",
       },
-      ...(
-        group?.results || [
-          { index: 0, winners: ["Mira"] },
-          { index: 4, winners: ["Dev", "Ali"] },
-        ]
-      ).flatMap(({ index, winners }) =>
+      ...titles.map((card) => ({
+        kind: "award" as const,
+        tag: card.title,
+        title: card.recipient,
+        caption: "From your crew",
+        tracks: card.tracks,
+      })),
+      ...(group?.results ?? []).flatMap(({ index, winners }) =>
         winners.map((w) => ({
           kind: "award" as const,
           tag: awards[index][0] + (winners.length > 1 ? " · Joint winner" : ""),
@@ -302,11 +311,12 @@ export function Recap({
   const navigate = useCallback(
     (delta: number) => {
       setDirection(delta);
-      setIndex((i) =>
-        delta < 0 ? Math.max(0, i - 1) : (i + 1) % cards.length,
-      );
+      const target =
+        delta < 0 ? Math.max(0, index - 1) : (index + 1) % cards.length;
+      if (target !== index && !singleCard) changeScore(target);
+      setIndex(target);
     },
-    [cards.length],
+    [cards.length, index, singleCard],
   );
   const next = () => navigate(1);
   useEffect(() => {
@@ -434,6 +444,23 @@ export function Recap({
           </>
         )}
       </div>
+      {!!cards[index].tracks?.length && (
+        <div className="tile-tracks">
+          {cards[index].tracks.map((id, i) => (
+            <a
+              key={id}
+              href={"https://open.spotify.com/track/" + id}
+              rel="noopener noreferrer"
+              target="_blank"
+              onClick={stopScore}
+            >
+              Open{" "}
+              {cards[index].tracks!.length > 1 ? "song " + (i + 1) : "song"} in
+              Spotify ↗
+            </a>
+          ))}
+        </div>
+      )}
       <div className="storytools">
         {!singleCard && (
           <button

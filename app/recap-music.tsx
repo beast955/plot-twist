@@ -12,6 +12,19 @@ function wantsMusic() {
     return true;
   }
 }
+const cues = [
+  "/recap-score.m4a",
+  "/recap-fanfare.m4a",
+  "/recap-afterglow.m4a",
+  "/recap-encore.m4a",
+];
+export function changeScore(index: number) {
+  const audio = player();
+  if (!audio) return;
+  const src = cues[index % cues.length];
+  if (audio.getAttribute("src") !== src) audio.src = src;
+  playScore();
+}
 export function playScore() {
   const audio = player();
   if (!audio || document.hidden || !wantsMusic()) return;

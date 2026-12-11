@@ -6,4 +6,4 @@ The lamp and clapperboard are original interface drawings. Fonts are bundled loc
 
 The public sample poster restores the original generated sunset photograph from Plot Twist’s first design.
 
-The recap soundtrack is an original sixteen-bar instrumental recorded for Plot Twist, served locally as AAC.
+The opening score and three alternate instrumental arrangements were composed for Plot Twist and are served locally as AAC.

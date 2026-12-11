@@ -11,34 +11,25 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
-  Check,
   Copy,
   Link2,
   LockKeyhole,
   Share2,
   Trophy,
   PenLine,
-  Sparkles,
   Settings2,
   Clapperboard,
-  UsersRound,
   ChevronLeft,
   Heart,
   Trash2,
 } from "lucide-react";
-import {
-  groupAwards,
-  awards as starterAwards,
-  maxCustomAwards,
-  codePattern,
-  type Group,
-} from "../lib/shared";
-import { AwardStamp, artColors } from "./award-art";
+import { codePattern, type Group } from "../lib/shared";
+import { TitlePicker } from "./title-picker";
 import { Cover } from "./cover";
 import { GroupLineForm } from "./line-dice";
 import { PalettePicker } from "./palette-picker";
 import { GroupMusic } from "./music-profiles";
-import { playScore, stopScore } from "./recap-music";
+import { changeScore, stopScore } from "./recap-music";
 import { Recap } from "./recap";
 
 type Screen =
@@ -49,7 +40,6 @@ type Screen =
   | "loading"
   | "group"
   | "settings"
-  | "award"
   | "memory"
   | "vote"
   | "sample"
@@ -86,17 +76,16 @@ export default function App() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
-    [step, setStep] = useState(0);
+    [recipient, setRecipient] = useState("");
   const [musicFirst, setMusicFirst] = useState(false);
   const [draftPhoto, setDraftPhoto] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [coverName, setCoverName] = useState("");
-  const [roundMode, setRoundMode] = useState<"crew" | "one">("crew");
   const [starter, setStarter] = useState("");
   const serial = useRef(0);
   const reduced = useReducedMotion();
   function go(to: Screen) {
-    if (to === "sample" || to === "recap") playScore();
+    if (to === "sample" || to === "recap") changeScore(0);
     else stopScore();
     setError("");
     setNotice("");
@@ -237,7 +226,7 @@ export default function App() {
   ) {
     if (busy || (action === "create" && photoBusy)) return;
     const n = ++serial.current;
-    if (action === "reveal") playScore();
+    if (action === "reveal") changeScore(0);
     setBusy(true);
     setError("");
     setNotice("");
@@ -260,7 +249,7 @@ export default function App() {
       }
       remember(data.id);
       setGroup(data);
-      if (action === "vote" && to === "vote") setStep(step + 1);
+
       go(to);
       setNotice(message);
     } catch (e) {
@@ -273,9 +262,8 @@ export default function App() {
     }
   }
   const g = group!,
-    awards = groupAwards(g),
     members = g?.members || [],
-    voted = Object.keys(g?.votes || {}).length;
+    person = members.find((m) => m.id === recipient);
   const invite = g ? location.origin + "/#g/" + g.id : "";
   async function copy(share = false) {
     try {
@@ -399,7 +387,7 @@ export default function App() {
                       : groupPhoto(g)
                   }
                   art={
-                    screen === "vote" || screen === "award"
+                    screen === "vote"
                       ? "award"
                       : screen === "memory"
                         ? "dice"
@@ -446,8 +434,6 @@ export default function App() {
                         onSubmit={form((d) =>
                           mutate("create", {
                             ...(draftPhoto && { photo: draftPhoto }),
-                            awardMode: roundMode,
-                            firstAward: Number(d.get("firstAward") || 0),
                             name: d.get("name"),
                             nickname: d.get("nickname"),
                             sharing: d.has("sharing"),
@@ -466,37 +452,6 @@ export default function App() {
                           />
                         </label>
                         {nickname}
-                        <label>
-                          Awards in this round
-                          <select
-                            name="awardMode"
-                            value={roundMode}
-                            onChange={(e) =>
-                              setRoundMode(
-                                e.target.value === "one" ? "one" : "crew",
-                              )
-                            }
-                          >
-                            <option value="crew">
-                              One category per group member
-                            </option>
-                            <option value="one">
-                              Just one award for the whole group
-                            </option>
-                          </select>
-                        </label>
-                        {roundMode === "one" && (
-                          <label>
-                            Choose your award
-                            <select name="firstAward" defaultValue={0}>
-                              {starterAwards.map(([title], i) => (
-                                <option key={title} value={i}>
-                                  {title}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                        )}
                         <PhotoPicker
                           hasPhoto={!!draftPhoto}
                           disabled={busy || photoBusy}
@@ -579,8 +534,8 @@ export default function App() {
                           )}
                           {nickname}
                           <small>
-                            Your nickname is visible to members. Votes stay
-                            private. Use this browser to return.
+                            Members see your nickname. Title cards omit sender
+                            names. Use this browser to return.
                           </small>
                           {submit(
                             starter ? "Join & save my pick" : "Join group",
@@ -652,6 +607,51 @@ export default function App() {
                           ) : (
                             <small>New invites are paused.</small>
                           )}
+                          <div className="title-room">
+                            <h3>
+                              <Trophy size={19} /> Give a friend a title
+                            </h3>
+                            <p>
+                              {members.length > 1
+                                ? "Pick a friend. One title is enough."
+                                : "Invite a friend to give them a title."}
+                            </p>
+                            <div className="title-people">
+                              {members
+                                .filter((m) => m.id !== g.member?.id)
+                                .map((m) => (
+                                  <button
+                                    className="outline"
+                                    key={m.id}
+                                    aria-label={"Choose a title for " + m.name}
+                                    onClick={() => {
+                                      setRecipient(m.id);
+                                      go("vote");
+                                    }}
+                                  >
+                                    <b>{m.name}</b>
+                                    <span>
+                                      {g.myTitles?.[m.id]?.title ??
+                                        "Choose a title"}{" "}
+                                      ›
+                                    </span>
+                                  </button>
+                                ))}
+                            </div>
+                          </div>
+                          <details className="member-list">
+                            <summary>
+                              Group members · {members.length}/30
+                            </summary>
+                            <div className="chips">
+                              {members.map((m) => (
+                                <span key={m.id}>
+                                  {m.name}
+                                  {m.id === g.member?.id ? " (you)" : ""}
+                                </span>
+                              ))}
+                            </div>
+                          </details>
                           {!g.memory && (
                             <GroupLineForm
                               key={g.id}
@@ -668,82 +668,6 @@ export default function App() {
                               }
                             />
                           )}
-                          {voted === 0 &&
-                            members.length > 1 &&
-                            members.length <= 6 && (
-                              <div className="quick-pick">
-                                <h3>Quick vote · {awards[0][0]}</h3>
-                                <p>{awards[0][1]}</p>
-                                <div className="quick-names">
-                                  {members
-                                    .filter((m) => m.id !== g.member?.id)
-                                    .map((m) => (
-                                      <button
-                                        className="small outline"
-                                        key={m.id}
-                                        disabled={busy}
-                                        onClick={() =>
-                                          mutate(
-                                            "vote",
-                                            {
-                                              index: 0,
-                                              title: awards[0][0],
-                                              target: m.id,
-                                            },
-                                            "group",
-                                            "Vote saved. You can stop here.",
-                                          )
-                                        }
-                                      >
-                                        {m.name}
-                                      </button>
-                                    ))}
-                                </div>
-                              </div>
-                            )}
-                          {g.awardMode && (
-                            <small>
-                              {g.awardMode === "one"
-                                ? "One award for the whole group."
-                                : "One category per member. You can vote in just one."}
-                            </small>
-                          )}
-                          <h3>
-                            <UsersRound size={18} /> Members · {members.length}
-                            /30
-                          </h3>
-                          <div className="chips">
-                            {members.map((m) => (
-                              <motion.span
-                                key={m.id}
-                                initial={{ scale: 0.88, opacity: 0 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                              >
-                                {m.name}
-                                {m.id === g.member?.id ? " (you)" : ""}
-                              </motion.span>
-                            ))}
-                          </div>
-                          <button
-                            className="primary wide"
-                            disabled={members.length < 2}
-                            onClick={() => {
-                              setStep(
-                                voted === awards.length
-                                  ? 0
-                                  : awards.findIndex((_, i) => !g.votes?.[i]),
-                              );
-                              go("vote");
-                            }}
-                          >
-                            <Trophy />
-                            {voted === awards.length
-                              ? "Review votes"
-                              : voted
-                                ? "Continue voting"
-                                : "Vote on awards"}{" "}
-                            · {voted}/{awards.length}
-                          </button>
                           <button
                             className="outline wide"
                             onClick={() => {
@@ -754,62 +678,21 @@ export default function App() {
                             <PenLine />
                             {g.memory ? "Edit your memory" : "Add a memory"}
                           </button>
-                          <div className="writers-room">
-                            <div className="writers-heading">
-                              <Sparkles aria-hidden="true" />
-                              <h3>Custom awards</h3>
-                            </div>
-                            {g.customCount ? (
-                              <div className="custom-picks">
-                                {(
-                                  g.customSlots ??
-                                  awards.map((_, i) => i).slice(-g.customCount)
-                                ).map((i) => (
-                                  <button
-                                    className="award-chip"
-                                    key={i}
-                                    disabled={members.length < 2}
-                                    onClick={() => {
-                                      setStep(i);
-                                      go("vote");
-                                    }}
-                                  >
-                                    {awards[i][0]}
-                                  </button>
-                                ))}
-                              </div>
-                            ) : (
-                              <p>Got a category only your crew would get?</p>
-                            )}
-                            {(g.customCount ?? 0) < maxCustomAwards &&
-                              (!g.awardMode || !!g.availableSlots?.length) && (
-                                <button
-                                  className="small outline"
-                                  onClick={() => go("award")}
-                                >
-                                  <PenLine size={16} /> Create an award
-                                </button>
-                              )}
-                          </div>
                           <div className="bottom">
                             <p>
-                              {members.length === 1
-                                ? "Invite a friend to start voting."
-                                : g.entries +
-                                  " of " +
-                                  members.length +
-                                  " have voted. " +
-                                  (g.host
-                                    ? "Two voters unlock the reveal."
-                                    : "The host will reveal your recap.")}
+                              {g.canReveal
+                                ? "The recap is ready whenever the host is."
+                                : g.entries
+                                  ? "One more friend needs to participate before the reveal."
+                                  : "One title unlocks the recap."}
                             </p>
                             {g.host && (
                               <button
                                 className="link"
-                                disabled={(g.entries || 0) < 2}
+                                disabled={!g.canReveal}
                                 onClick={() => go("reveal")}
                               >
-                                Close voting & reveal
+                                Close round & reveal
                               </button>
                             )}
                           </div>
@@ -845,177 +728,21 @@ export default function App() {
                       }
                     />
                   )}
-                  {screen === "vote" && (
-                    <>
-                      <div className="edition">
-                        AWARD {step + 1} OF {awards.length}
-                      </div>
-                      <label className="award-picker">
-                        Jump to an award
-                        <select
-                          value={step}
-                          disabled={busy}
-                          onChange={(event) =>
-                            setStep(Number(event.target.value))
-                          }
-                        >
-                          {awards.map(([title], i) => (
-                            <option key={i} value={i}>
-                              {i + 1}. {title}
-                              {g.votes?.[i] ? " ✓" : ""}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <motion.div
-                        key={step}
-                        initial={{ x: 16, rotate: 1.5, opacity: 0 }}
-                        animate={{ x: 0, rotate: 0, opacity: 1 }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 320,
-                          damping: 28,
-                        }}
-                      >
-                        <div className="ballot-poster" style={artColors(step)}>
-                          <AwardStamp index={step} />
-                          <h2>{awards[step][0]}</h2>
-                          <p>{awards[step][1]}</p>
-                        </div>
-                        {members
-                          .filter((m) => m.id !== g.member?.id)
-                          .map((m) => (
-                            <motion.button
-                              key={m.id}
-                              whileTap={{ scale: 0.97 }}
-                              aria-pressed={g.votes?.[step] === m.id}
-                              className={
-                                "candidate " +
-                                (g.votes?.[step] === m.id ? "chosen" : "")
-                              }
-                              disabled={busy}
-                              onClick={() =>
-                                mutate(
-                                  "vote",
-                                  {
-                                    index: step,
-                                    title: awards[step][0],
-                                    target: m.id,
-                                  },
-                                  step === awards.length - 1 ? "group" : "vote",
-                                  step === awards.length - 1
-                                    ? "Vote saved."
-                                    : "",
-                                )
-                              }
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="avatar"
-                                style={artColors(members.indexOf(m))}
-                              >
-                                {Array.from(m.name)[0]}
-                              </span>
-                              <span>{m.name}</span>
-                              {g.votes?.[step] === m.id && <Check />}
-                            </motion.button>
-                          ))}
-                      </motion.div>
-                      <small>
-                        Tap to save. Only you see your choices. You can change
-                        them until the reveal.
-                      </small>
-                      <div className="rowNav">
-                        <button
-                          className="link"
-                          disabled={!step || busy}
-                          onClick={() => setStep(step - 1)}
-                        >
-                          Previous
-                        </button>
-                        <button
-                          className="link"
-                          disabled={busy}
-                          onClick={() =>
-                            step === awards.length - 1
-                              ? go("group")
-                              : setStep(step + 1)
-                          }
-                        >
-                          {step === awards.length - 1 ? "Finish" : "Skip"}
-                        </button>
-                      </div>
-                    </>
-                  )}
-                  {screen === "award" && (
-                    <>
-                      <div className="edition">
-                        <Sparkles size={16} /> CUSTOM AWARD
-                      </div>
-                      <h2>Write an award</h2>
-                      <p>
-                        Think of something you love about your friends. Everyone
-                        in the group can vote on it.
-                      </p>
-                      <form
-                        onSubmit={form((d) =>
-                          mutate(
-                            "addAward",
-                            {
-                              title: d.get("title"),
-                              prompt: d.get("prompt"),
-                              ...(g.awardMode && {
-                                slot: Number(d.get("slot")),
-                                previousTitle:
-                                  awards[Number(d.get("slot"))]?.[0],
-                              }),
-                            },
-                            "group",
-                            "Award added to the ballot.",
-                          ),
-                        )}
-                      >
-                        {g.awardMode && (
-                          <label>
-                            Replace an unused category
-                            <select
-                              name="slot"
-                              required
-                              defaultValue={g.availableSlots?.at(-1)}
-                            >
-                              {g.availableSlots?.map((i) => (
-                                <option key={i} value={i}>
-                                  {awards[i][0]}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                        )}
-                        <label>
-                          Award name
-                          <input
-                            name="title"
-                            required
-                            maxLength={40}
-                            placeholder="The Midnight Pancake MVP"
-                          />
-                        </label>
-                        <label>
-                          Voting question
-                          <input
-                            name="prompt"
-                            required
-                            maxLength={90}
-                            placeholder="Who turns a late-night craving into a feast?"
-                          />
-                        </label>
-                        <small>
-                          Keep it kind. Once added, the award stays on this
-                          group’s ballot.
-                        </small>
-                        {submit("Add to ballot")}
-                      </form>
-                    </>
+                  {screen === "vote" && person && (
+                    <TitlePicker
+                      key={person.id}
+                      person={person}
+                      group={g}
+                      busy={busy}
+                      onSave={(pick) =>
+                        mutate(
+                          "giveTitle",
+                          { target: person.id, ...pick },
+                          "group",
+                          "Title saved for " + person.name + ". You’re done!",
+                        )
+                      }
+                    />
                   )}
                   {screen === "memory" && (
                     <>
@@ -1112,8 +839,8 @@ export default function App() {
                     <>
                       <h2>Delete this group?</h2>
                       <p>
-                        Everyone will lose access. All saved votes, memories and
-                        results will be permanently removed.
+                        Everyone will lose access. All saved titles, memories
+                        and results will be permanently removed.
                       </p>
                       <button
                         className="primary wide dangerBg"
@@ -1128,10 +855,10 @@ export default function App() {
                     <>
                       <h2>Ready to reveal?</h2>
                       <p>
-                        {g.entries} of {members.length} members have voted. This
-                        closes invites, votes and memories for good. Members
-                        will see the winners and unsigned memories. Saving cards
-                        is {g.sharing ? "on" : "off"}.
+                        This closes invites, titles and memories for good.
+                        Members will see the titles given to each friend and the
+                        unsigned memories. Saving cards is{" "}
+                        {g.sharing ? "on" : "off"}.
                       </p>
                       <button
                         className="primary wide"
@@ -1156,9 +883,9 @@ export default function App() {
                       </p>
                       <p>
                         Anyone with an invite can see the group name and join
-                        until the host locks it. Members see nicknames, winners
+                        until the host locks it. Members see nicknames, titles
                         and unsigned memories. In small groups friends may guess
-                        who voted or wrote a memory.
+                        who gave a title or wrote a memory.
                       </p>
                       <p>
                         Your session lives in a cookie for up to 180 days. We

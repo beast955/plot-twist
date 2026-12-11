@@ -2592,3 +2592,13 @@ body:before {
 :root[data-theme="light"] .primary { background: #116665; border-color: #115a59; }
 .panel label select { width: 100%; padding: 10px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 .storytop .sound-control { margin-left: auto; margin-right: .4rem; }
+
+.title-room { padding: 18px 0; }
+.title-room h3, .title-picker label span, .title-picker summary { display: flex; align-items: center; gap: .5em; }
+.title-people { display: grid; gap: 8px; }
+.title-people button { width: 100%; justify-content: space-between; gap: 12px; border-radius: 10px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.title-people button span { font-size: .85em; color: var(--muted); }
+.title-picker summary, .member-list summary { cursor: pointer; }
+.title-picker details label { margin-top: .7rem; }
+.tile-tracks { padding: 8px; }
+.tile-tracks a { color: var(--blue); text-decoration: underline; margin: 4px; }

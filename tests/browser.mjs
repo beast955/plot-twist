@@ -216,11 +216,11 @@ try {
   const starter = await b.locator(".vibe-answer").last().innerText();
   await b.locator(".vibe-answer").last().click();
   await click(b, "Join & save my pick");
-  await show(b, "Sky (you)");
+  await show(b, "Give a friend a title");
   await b.locator('.recap-print img[alt="Your group photo"]').evaluate(img=>img.decode());
 
   await a.reload();
-  await show(a, "Sky");
+  await a.getByRole("button",{name:"Choose a title for Sky"}).waitFor();
   assert.equal(await b.getByLabel("Host settings").count(), 0);
   await b.locator(".group-music summary").click();
   await b.getByLabel("Your public profile link").fill("https://open.spotify.com/user/spotify");
@@ -247,32 +247,23 @@ try {
     .fill("Dancing in the rain");
   await click(b, "Save memory");
   await show(b, "Memory saved.");
-  await click(b, "Create an award");
-  await b.getByLabel("Award name").fill("The Pancake MVP");
-  await b
-    .getByLabel("Voting question")
-    .fill("Who turns midnight into breakfast?");
-  await click(b, "Add to ballot");
-  await show(b, "Award added to the ballot.");
+  await click(b, "Choose a title for River");
+  const choose = b.getByLabel("Choose a title",{exact:true});
+  await choose.waitFor();
+  assert.equal(await choose.locator("option").count(),32);
+  await choose.selectOption("The Closing Credits");
+  await click(b,"Give title");
+  await show(b,"Title saved for River. You’re done!");
   await a.reload();
-  await a
-    .getByRole("button", { name: "The Pancake MVP", exact: true })
-    .waitFor();
-  await click(a, "Sky");
-  await show(a, "Vote saved. You can stop here.");
-  await click(b, "Vote on awards · 0/2");
-  await b.locator(".ballot-poster").waitFor();
-  await shot(b, "ballot");
-  await click(b, "River");
-  await show(b, "Who turns midnight into breakfast?");
-  await click(b, "Back");
-  await a.reload();
-  await show(a, "Weekend crew");
-  await click(a, "The Pancake MVP");
-  await show(a, "Who turns midnight into breakfast?");
-  await click(a, "Sky");
-  await show(a, "Vote saved.");
-  await click(a, "Close voting & reveal");
+  await click(a,"Choose a title for Sky");
+  await a.getByLabel("Choose a title",{exact:true}).selectOption("__custom");
+  await a.getByLabel("Your custom title").fill("The Pancake MVP");
+  await a.locator(".title-picker summary").click();
+  await a.getByLabel("Spotify track link").fill("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=fixture");
+  await shot(a,"give-title");
+  await click(a,"Give title");
+  await show(a,"Title saved for Sky. You’re done!");
+  await click(a,"Close round & reveal");
   await click(a, "Reveal recap");
   await a.locator(".story img").waitFor();
   await shot(a, "story");
@@ -285,12 +276,13 @@ try {
   await b.reload();
   await click(b, "Play recap");
   await click(b, "Next");
-  await b.locator('.story img[alt*="Hype"]').waitFor();
-  await b.waitForTimeout(400);
+  await b.locator('.story img[alt*="The Closing Credits"][alt*="River"]').waitFor();
+  await b.waitForFunction(()=>document.querySelector("#recap-score").currentSrc.endsWith("/recap-fanfare.m4a") && document.querySelector("#recap-score").currentTime>0);
   await shot(b, "winner");
   await click(b, "Next");
-  await click(b, "Next");
   await b.locator('.story img[alt*="The Pancake MVP"][alt*="Sky"]').waitFor();
+  await b.waitForFunction(()=>document.querySelector("#recap-score").currentSrc.endsWith("/recap-afterglow.m4a") && document.querySelector("#recap-score").currentTime>0);
+  assert.equal(await b.getByRole("link",{name:"Open song in Spotify"}).getAttribute("href"),"https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT");
   const pending = b.waitForEvent("download");
   await click(b, "Save PNG");
   const file = await pending;

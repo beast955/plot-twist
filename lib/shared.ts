@@ -40,7 +40,7 @@ export const crewAwards: readonly Award[] = [
   ],
   ["The Closing Credits", "Who sends the perfect message after a great night?"],
 ];
-export type AwardMode = "crew" | "one";
+export type AwardMode = "crew" | "one" | "titles";
 export const maxCustomAwards = 30;
 export type AwardDeck = {
   awardDeck?: Award[];
@@ -57,6 +57,15 @@ export type Member = {
   profiles?: import("./music-profiles").MusicProfiles;
 };
 export type Result = { index: number; winners: string[] };
+export type TitlePick = { title: string; track?: string };
+export type TitleCard = { recipient: string; title: string; tracks: string[] };
+export function spotifyTrackId(input: string) {
+  return input
+    .trim()
+    .match(
+      /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?track\/([a-zA-Z0-9]{22})\/?(?:[?#].*)?$/,
+    )?.[1];
+}
 export type Group = AwardDeck & {
   id: string;
   name: string;
@@ -67,6 +76,9 @@ export type Group = AwardDeck & {
   host?: boolean;
   photoVersion?: string;
   members?: Member[];
+  myTitles?: Record<string, TitlePick>;
+  titleCards?: TitleCard[];
+  canReveal?: boolean;
   votes?: Record<string, string>;
   memory?: string;
   entries?: number;

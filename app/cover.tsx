@@ -172,7 +172,7 @@ export function Cover({
             </em>
           </h1>
           <p>
-            Vote for a friend, roll a line for the credits, and replay your year
+            Give a friend a title, roll a line for the credits, and replay your year
             together.
           </p>
           <div className="actions">
@@ -322,8 +322,8 @@ export function Cover({
             ],
             [
               Trophy,
-              "Cast your votes",
-              "Pick friends for awards and add a favourite memory.",
+              "Give a title",
+              "Pick a friend, choose a title or write your own.",
             ],
             [
               Clapperboard,

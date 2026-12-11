@@ -10,7 +10,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Plot Twist — Your 2026 group recap",
   description:
-    "Vote for your friends, collect your favourite moments and reveal your year together.",
+    "Give your friends titles, collect your favourite moments and reveal your year together.",
   openGraph: {
     title: "Plot Twist · 2026",
     description: "One group chat. A whole year of stories.",

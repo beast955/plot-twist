@@ -41,6 +41,7 @@ test("private group lifecycle, concurrent updates, host permissions and erasure"
   const create = {
     action: "create",
     name: "Plot Twist test",
+    awardMode: "crew",
     nickname: "Host",
     sharing: true,
   };
@@ -264,10 +265,41 @@ test("one-award round keeps the selected award as people join", async () => {
     const guest = await call({action: "join", id, nickname: "Guest"});
     assert.deepEqual(guest.body.awardDeck.map(([title]) => title), ["The Human Jukebox"]);
     await call({action: "vote", id, index: 0, target: host.body.member.id}, guest.cookie);
+    await call({action:"giveTitle", id, target:host.body.member.id, title:"The Navigator"},guest.cookie);
+    await call({action:"reveal",id},host.cookie,409);
     await call({action: "addAward", id, slot: 0, title: "New name", prompt: "Who sang?"}, host.cookie, 409);
     await call({action: "vote", id, index: 1, target: guest.body.member.id}, host.cookie, 400);
     await call({action: "vote", id, index: 0, target: guest.body.member.id}, host.cookie);
     const recap = await call({action: "reveal", id}, host.cookie);
     assert.equal(recap.body.results.length, 1);
+    assert.deepEqual(recap.body.titleCards,[{recipient:"Director",title:"The Navigator",tracks:[]}]);
   } finally { await call({action: "delete", id}, host.cookie); }
+});
+
+
+test("two friends can give a single private title from the full list and reveal immediately", async () => {
+  const host = await call({action:"create", name:"Credits", nickname:"Jo", sharing:true});
+  const id = host.body.id;
+  try {
+    const guest = await call({action:"join", id, nickname:"Rio"});
+    assert.equal(guest.body.awardDeck.length, 30);
+    const target = host.body.member.id;
+    const give = {action:"giveTitle", id, target, title:guest.body.awardDeck.at(-1)[0]};
+    await call(give, "", 403);
+    await call(give, host.cookie, 400);
+    await call({...give, track:"https://example.org"},guest.cookie,400);
+    await call(give,guest.cookie);
+    const track = "4cOdK2wGLETKBW3PvgPWqT";
+    await call({...give, title:"Pancake Captain", track},guest.cookie);
+    const before = (await call({action:"read",id},host.cookie)).body;
+    assert.deepEqual(before.myTitles,{});
+    assert.equal(before.titleCards,undefined);
+    assert.equal(before.canReveal,true);
+    await call({action:"reveal",id},guest.cookie,403);
+    const result=(await call({action:"reveal",id},host.cookie)).body;
+    assert.deepEqual(result.titleCards,[{recipient:"Jo",title:"Pancake Captain",tracks:[track]}]);
+    assert.equal(result.myTitles,undefined);
+    assert.equal((await call({action:"read",id})).body.titleCards,undefined);
+    await call(give,guest.cookie,409);
+  } finally { await call({action:"delete",id},host.cookie); }
 });
