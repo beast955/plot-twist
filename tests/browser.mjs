@@ -113,7 +113,6 @@ try {
   await b.mouse.move(lampX, lampY + 15, { steps: 4 });
   await b.mouse.up();
   await b.getByRole("button", { name: "Switch to light theme" }).waitFor();
-  await b.reload();
   assert.equal(await b.locator("html").getAttribute("data-theme"), "dark");
   await shot(b, "mobile-night");
   await b.getByRole("link", { name: "Try the palette" }).click();
@@ -128,7 +127,15 @@ try {
   await shot(b, "mobile-palette");
   await b.locator(".vibe-answer").first().click();
   await b.getByRole("button", { name: "Share my line", disabled: false }).waitFor();
+  await b.context().addCookies([{name:"pt_print_theme",value:"dark",url:base}]);
+  await b.emulateMedia({colorScheme:"dark"});
   await b.goto(base);
+  await click(b, "Switch to dark theme");
+  await b.reload();
+  await b.getByRole("button",{name:"Switch to dark theme",disabled:false}).waitFor();
+  assert.equal(await b.locator("html").getAttribute("data-theme"), "light");
+  assert.equal(await b.locator("body").evaluate(el=>getComputedStyle(el).backgroundColor), "rgb(255, 252, 244)");
+  assert.equal(await b.locator('head meta[name="theme-color"]').getAttribute("content"), "#fffcf4");
   await click(b, "Pause moving awards");
   assert.equal(
     await b

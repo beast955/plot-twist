@@ -12,23 +12,16 @@ import {
 type Theme = "light" | "dark";
 const ThemeContext = createContext({ dark: false, toggle: () => {} });
 
-export function ThemeProvider({
-  initial,
-  children,
-}: {
-  initial: Theme;
-  children: ReactNode;
-}) {
-  const [theme, setTheme] = useState(initial);
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<Theme>("light");
   function toggle() {
     const next = theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
-    document.cookie =
-      "pt_print_theme=" + next + "; Path=/; Max-Age=31536000; SameSite=Lax";
     setTheme(next);
   }
   return (
     <ThemeContext.Provider value={{ dark: theme === "dark", toggle }}>
+      <meta name="theme-color" content={theme === "light" ? "#fffcf4" : "#102d33"} />
       {children}
     </ThemeContext.Provider>
   );

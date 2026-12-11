@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { RecapPrint } from "../recap-print";
 import { ThemeLamp } from "../theme-lamp";
 import { useEffect, useState, useRef, type FormEvent } from "react";
@@ -166,13 +167,13 @@ export function AwardInboxPage() {
     <MotionConfig reducedMotion="user">
       <main className="shell inside inbox-shell">
         <header>
-          <a className="brand" href="/">
+          <Link className="brand" href="/">
             <img src="/plot-twist-mark.svg?v=2" alt="" />
             Plot Twist
-          </a>
-          <a href="/" className="link">
+          </Link>
+          <Link href="/" className="link">
             Group recap
-          </a>
+          </Link>
           <ThemeLamp />
         </header>
         <div className="editorial-spread">

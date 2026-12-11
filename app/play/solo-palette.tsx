@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { RecapPrint } from "../recap-print";
 import { ThemeLamp } from "../theme-lamp";
 import { useState } from "react";
@@ -22,13 +23,13 @@ export function SoloPalette() {
   return (
     <main className="shell inside">
       <header>
-        <a className="brand" href="/">
+        <Link className="brand" href="/">
           <img src="/plot-twist-mark.svg?v=2" alt="" />
           Plot Twist
-        </a>
-        <a className="link" href="/awards">
+        </Link>
+        <Link className="link" href="/awards">
           My award link
-        </a>
+        </Link>
         <ThemeLamp />
       </header>
       <div className="editorial-spread">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Play,
   UsersRound,
@@ -213,13 +214,13 @@ export function Cover({
             </div>
           )}
           <div className="sample-shortcut home-links">
-            <a className="plain preview personal-link" href="/play">
+            <Link className="plain preview personal-link" href="/play">
               Try the palette
-            </a>
-            <a className="plain preview personal-link" href="/awards">
+            </Link>
+            <Link className="plain preview personal-link" href="/awards">
               <Star size={16} />
               Get my award link
-            </a>
+            </Link>
             <button className="plain preview" onClick={preview}>
               <Play fill="currentColor" />
               See a sample

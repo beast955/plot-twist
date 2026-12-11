@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --aqua: #85ced1;
   --ink: #172e2f;
   --edge: #193c3b;
@@ -2051,7 +2051,7 @@ input:not([type="checkbox"]) {
 
 /* Full-width program pages. The photograph and form share one spread. */
 :root {
-  --paper: #fff9ed;
+  --paper: #fffcf4;
   --surface: #fffdf7;
   --hero: #cef2ea;
   --wash: #e0f5ee;
@@ -2064,10 +2064,10 @@ input:not([type="checkbox"]) {
   --gutter: clamp(18px, 5.8vw, 110px);
 }
 :root[data-theme="dark"] {
-  --paper: #222e29;
-  --surface: #283630;
-  --hero: #304239;
-  --wash: #34443b;
+  --paper: #102d33;
+  --surface: #173940;
+  --hero: #1b454c;
+  --wash: #20464b;
   --ink: #fff6e3;
   --blue: #b6dfcd;
   --muted: #d2d8c9;
