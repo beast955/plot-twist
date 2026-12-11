@@ -4,6 +4,10 @@
 
 Mobile-first group awards and memory recap built with Next.js App Router, TypeScript, Motion, Zod, PostgreSQL and Canvas. Production uses Vercel and a Neon database in Singapore. The app needs no AI credentials, external font servers or paid services at runtime.
 
+## Personal awards
+
+Open [/awards](https://plottwist-recap.vercel.app/awards), enter a nickname and share the personal link in a group chat or DM. Friends send a word or short sentence without entering a name. The recipient opens the inbox in the same browser, refreshes to see new cards and selects a card to share or save as a PNG. Inbox settings support pausing, reopening, and permanent deletion. The recipient can discard individual cards. The public link carries a random-looking inbox ID in its fragment. A separate HttpOnly cookie authorizes the recipient. No sender identifier is stored with a submission. The service uses the same short-lived traffic limits and database as group games.
+
 ## Host a recap
 
 1. Choose **Create a group**, enter a group name and nickname, and decide whether members can export cards.

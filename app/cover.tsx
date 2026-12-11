@@ -114,19 +114,24 @@ export function Cover({
             </em>
           </h1>
           <p>
-            Hand out awards, put your inside jokes on the ballot, and roll the
-            credits on your year together.
+            Find out what award your friends would give you. Get a personal
+            link, or host a year-end vote for the whole crew.
           </p>
           <div className="actions">
+            <a className="primary inbox-cta" href="/awards">
+              <Star size={18} /> Get my award link
+            </a>
             <motion.button
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.96 }}
-              className="primary"
+              className="plain preview"
               onClick={create}
             >
               <Plus />
               Create a group
             </motion.button>
+          </div>
+          <div className="sample-shortcut">
             <button className="plain preview" onClick={preview}>
               <Play fill="currentColor" />
               See a sample

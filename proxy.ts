@@ -26,4 +26,4 @@ export function proxy(request: NextRequest) {
   response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
-export const config = { matcher: ["/"] };
+export const config = { matcher: ["/", "/awards"] };

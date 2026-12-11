@@ -149,3 +149,53 @@ if (process.env.CHECK_LIMIT === "1" && base.startsWith("http://127.0.0.1:"))
     }
     assert.ok(limited);
   });
+
+test("personal award links deliver privately and support owner controls", async () => {
+  async function inbox(data, cookie = "", status = 200) {
+    const r = await fetch(base + "/api/awards", {
+      method: "POST",
+      headers: { origin: base, "content-type": "application/json", cookie },
+      body: JSON.stringify(data),
+    });
+    const body = await r.json();
+    assert.equal(r.status, status, JSON.stringify(body));
+    return { body, cookie: r.headers.get("set-cookie")?.split(";")[0] };
+  }
+  const owner = (await inbox({ action: "open" })).cookie;
+  const {
+    body: {
+      inbox: { id },
+    },
+  } = await inbox({ action: "create", name: "Recipient" }, owner);
+  const card = crypto.randomUUID(),
+    send = { action: "send", id, text: "The night bus navigator", card };
+  try {
+    await inbox(send, owner, 403);
+    await Promise.all([inbox(send), inbox(send)]);
+    const stranger = (await inbox({ action: "open", id })).body;
+    assert.deepEqual(stranger, {
+      mode: "send",
+      inbox: { id, name: "Recipient", accepting: true },
+    });
+    await inbox({ action: "discard", card, id }, "", 403);
+    await inbox({ action: "delete", id }, "", 403);
+    await inbox({ action: "accepting", value: false, id }, "", 403);
+    const privateView = (await inbox({ action: "open" }, owner)).body;
+    assert.deepEqual(privateView.cards, [{ id: card, text: send.text }]);
+    await inbox({ action: "accepting", value: false, id }, owner);
+    await inbox({ ...send, card: crypto.randomUUID() }, "", 409);
+    await inbox({ action: "accepting", value: true, id }, owner);
+    await inbox(
+      { ...send, card: crypto.randomUUID(), text: "".padEnd(161, "A") },
+      "",
+      400,
+    );
+    assert.deepEqual(
+      (await inbox({ action: "discard", card, id }, owner)).body.cards,
+      [],
+    );
+  } finally {
+    await inbox({ action: "delete", id }, owner);
+  }
+  await inbox({ action: "open", id }, "", 404);
+});

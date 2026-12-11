@@ -908,6 +908,14 @@ export default function App() {
                 {screen === "privacy" && (
                   <>
                     <h2>Privacy</h2>
+                    <h3>Personal awards</h3>
+                    <p>
+                      Anyone with your personal award link can see your nickname
+                      and send a card. Only your recipient browser can read,
+                      share or discard it. Cards contain the award text without
+                      a sender name. You can pause or delete your inbox in its
+                      settings.
+                    </p>
                     <p>
                       Anyone with an invite can see the group name and join
                       until the host locks it. Members see nicknames, winners

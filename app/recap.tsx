@@ -204,15 +204,18 @@ async function drawCard(story: Story, index: number) {
 }
 export function Recap({
   group,
+  singleCard,
   onExit,
 }: {
   group?: Group;
+  singleCard?: Story;
   onExit: () => void;
 }) {
   const [index, setIndex] = useState(0),
     [asset, setAsset] = useState<{ url: string; file: File; index: number }>(),
     [error, setError] = useState("");
   const cards = useMemo<Story[]>(() => {
+    if (singleCard) return [singleCard];
     const awards = groupAwards(group);
     const name = group?.name || "The Sunday Club";
     return [
@@ -247,7 +250,7 @@ export function Recap({
         caption: name,
       },
     ];
-  }, [group]);
+  }, [group, singleCard]);
   useEffect(() => {
     let active = true,
       url = "";
@@ -322,7 +325,13 @@ export function Recap({
       />
       <div className="storytop">
         <span>
-          {group ? "Your recap" : "Sample recap"} · {index + 1} / {cards.length}
+          {singleCard
+            ? "Your award"
+            : (group ? "Your recap" : "Sample recap") +
+              " · " +
+              (index + 1) +
+              " / " +
+              cards.length}
         </span>
         <button className="icon" onClick={onExit} aria-label="Close recap">
           <X />
@@ -387,22 +396,28 @@ export function Recap({
             />
           )}
         </AnimatePresence>
-        <button
-          aria-label="Previous card"
-          disabled={!index}
-          onClick={() => navigate(-1)}
-        />
-        <button aria-label="Next card" onClick={next} />
+        {!singleCard && (
+          <>
+            <button
+              aria-label="Previous card"
+              disabled={!index}
+              onClick={() => navigate(-1)}
+            />
+            <button aria-label="Next card" onClick={next} />
+          </>
+        )}
       </div>
       <div className="storytools">
-        <button
-          className="icon"
-          aria-label="Previous"
-          disabled={!index}
-          onClick={() => navigate(-1)}
-        >
-          <ChevronLeft />
-        </button>
+        {!singleCard && (
+          <button
+            className="icon"
+            aria-label="Previous"
+            disabled={!index}
+            onClick={() => navigate(-1)}
+          >
+            <ChevronLeft />
+          </button>
+        )}
         {!group || group.sharing ? (
           <>
             <button
@@ -425,13 +440,15 @@ export function Recap({
         ) : (
           <span>Card sharing is off</span>
         )}
-        <button
-          className="icon"
-          aria-label={index === cards.length - 1 ? "Replay" : "Next"}
-          onClick={next}
-        >
-          {index === cards.length - 1 ? <RotateCcw /> : <ChevronRight />}
-        </button>
+        {!singleCard && (
+          <button
+            className="icon"
+            aria-label={index === cards.length - 1 ? "Replay" : "Next"}
+            onClick={next}
+          >
+            {index === cards.length - 1 ? <RotateCcw /> : <ChevronRight />}
+          </button>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       {group?.sharing && (
