@@ -177,7 +177,9 @@ try {
   await show(a, "Sky");
   assert.equal(await b.getByLabel("Host settings").count(), 0);
   await click(b, "Add a memory");
-  await b.locator("textarea").fill("Dancing in the rain");
+  await b
+    .getByLabel("Your memory", { exact: true })
+    .fill("Dancing in the rain");
   await click(b, "Save memory");
   await show(b, "Memory saved.");
   await click(b, "Create an award");
