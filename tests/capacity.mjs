@@ -135,15 +135,15 @@ export async function measure(db) {
   const mixed = await stage("distributed reads and votes", 200, 64, (i) =>
     i % 5
       ? action(distributed(i), i % seats, "read")
-      : action(distributed(i), i % seats, "vote", {
-          index: 0,
+      : action(distributed(i), i % seats, "giveTitle", {
+          title: "The Hype Machine",
           target: member(distributed(i), (i + 1) % seats),
         }),
   );
   assert.ok(mixed.every((r) => r.status === 200));
   const votes = await stage("one room voting at once", 25, 25, (i) =>
-    action(rooms - 1, i, "vote", {
-      index: 1,
+    action(rooms - 1, i, "giveTitle", {
+      title: "The Big Heart",
       target: member(rooms - 1, (i + 1) % seats),
     }),
   );

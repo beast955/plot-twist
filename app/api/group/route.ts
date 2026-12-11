@@ -7,7 +7,6 @@ import {
   awards,
   crewAwards,
   groupAwards,
-  maxCustomAwards,
   type AwardDeck,
   type TitlePick,
   type TitleCard,
@@ -119,14 +118,6 @@ const note = (token: string) => hash("note:" + token);
 function add(room: Room, name: string, token: string) {
   room.people.push({ name, id: random(), key: hash("session:" + token) });
 }
-function availableSlots(room: Room) {
-  const used = new Set(
-    Object.values(room.ballots).flatMap((v) => Object.keys(v).map(Number)),
-  );
-  return groupAwards(room).flatMap((_, i) =>
-    !used.has(i) && !room.customSlots?.includes(i) ? [i] : [],
-  );
-}
 function participation(room: Room) {
   const ballots = Object.keys(room.ballots);
   const entries = new Set([...ballots, ...Object.keys(room.titlePicks ?? {})])
@@ -140,11 +131,8 @@ function view(r: Room, token: string, set = false) {
   if (me) {
     if (r.photoVersion) data.photoVersion = r.photoVersion;
     data.awardDeck = [...groupAwards(r)];
-    data.customCount = r.customCount ?? 0;
     data.awardMode = r.awardMode;
-    data.customSlots = r.customSlots;
-    if (!closed && r.awardMode && r.awardMode !== "titles")
-      data.availableSlots = availableSlots(r);
+
     data.host = me === r.people[0];
     data.member = { id: me.id, name: me.name };
     data.members = r.people.map(({ name, id, profiles }) => ({
@@ -297,8 +285,8 @@ export async function POST(req: NextRequest) {
         closed: false,
         locked: false,
         people: [],
-        awardDeck: c.awardMode ? [awards[c.firstAward ?? 0]] : [...crewAwards],
-        awardMode: c.awardMode ?? "titles",
+        awardDeck: [...crewAwards],
+        awardMode: "titles",
         customSlots: [],
         ballots: {},
         notes: {},
@@ -358,18 +346,6 @@ export async function POST(req: NextRequest) {
           return error("That nickname is taken. Pick another one.", 409);
         token = random(32);
         add(room, c.nickname, token);
-        if (
-          room.awardMode === "crew" &&
-          room.awardDeck!.length < room.people.length
-        ) {
-          const next = crewAwards.find(
-            ([name]) =>
-              !room.awardDeck!.some(
-                ([title]) => title.toLowerCase() === name.toLowerCase(),
-              ),
-          );
-          if (next) room.awardDeck!.push(next);
-        }
         if (c.starter) room.notes[note(token)] = c.starter;
       } else {
         if (!me) return error("Join this group first.", 403);
@@ -419,53 +395,11 @@ export async function POST(req: NextRequest) {
             ...(c.track && { track: c.track }),
           };
         }
-        if (
-          room.awardMode === "titles" &&
-          (c.action === "vote" || c.action === "addAward")
-        )
-          return error("Choose a friend, then give them a title.", 409);
-        if (c.action === "addAward") {
-          const deck = groupAwards(room);
-          if ((room.customCount ?? 0) >= maxCustomAwards)
-            return error("This group has filled its custom award slots.", 409);
-          if (
-            deck.some(
-              ([title]) => title.toLowerCase() === c.title.toLowerCase(),
-            )
-          )
-            return error("That award is already on the ballot.", 409);
-          if (room.awardMode) {
-            const free = availableSlots(room);
-            const slot = c.slot ?? free.at(-1);
-            if (
-              slot === undefined ||
-              !free.includes(slot) ||
-              (c.previousTitle && deck[slot][0] !== c.previousTitle)
-            )
-              return error(
-                "That award is already reserved or has votes. Reopen the ballot to see the available awards.",
-                409,
-              );
-            room.awardDeck![slot] = [c.title, c.prompt];
-            (room.customSlots ??= []).push(slot);
-          } else {
-            room.awardDeck = [...deck, [c.title, c.prompt]];
-          }
-          room.customCount = (room.customCount ?? 0) + 1;
-        }
-        if (c.action === "vote") {
-          if (c.index >= groupAwards(room).length)
-            return error("Choose an award on this ballot.");
-          if (c.title && c.title !== groupAwards(room)[c.index][0])
-            return error(
-              "That award changed. Refresh the ballot and choose again.",
-              409,
-            );
-          if (c.target === me.id || !room.people.some((p) => p.id === c.target))
-            return error("Choose another group member.");
-          const votes = (room.ballots[ballot(token)] ??= {});
-          votes[c.index] = c.target;
-        }
+        if (c.action === "vote" || c.action === "addAward")
+          return error(
+            "Refresh Plot Twist and choose a friend to give them a title.",
+            409,
+          );
         if (c.action === "memory") {
           if (c.text) room.notes[note(token)] = c.text;
           else delete room.notes[note(token)];

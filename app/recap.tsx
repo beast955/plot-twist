@@ -9,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { RecapSoundButton, changeScore, stopScore } from "./recap-music";
-import { groupPhoto, groupAwards, type Group } from "../lib/shared";
+import { groupPhoto, groupAwards, crewAwards, type Group } from "../lib/shared";
 
 type Story = {
   photo?: string;
@@ -25,14 +25,32 @@ const palette = [
   ["#ffceca", "#512d37", "#b65460"],
   ["#fff0a8", "#293a39", "#518d81"],
 ];
-let logoPromise: Promise<HTMLImageElement | null> | undefined;
-function cardLogo() {
-  return (logoPromise ??= new Promise((resolve) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
-    image.src = "/plot-twist-mark.svg";
-  }));
+const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
+function artwork(src: string) {
+  const cached = imageCache.get(src);
+  if (cached) return cached;
+  const loaded = new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => {
+      imageCache.delete(src);
+      resolve(null);
+    };
+    img.src = src;
+  });
+  imageCache.set(src, loaded);
+  return loaded;
+}
+function markIndex(story: Story) {
+  if (!story.kind) return 34;
+  if (story.kind === "end") return 35;
+  if (story.kind === "memory") return 33;
+  const title = story.title.toLowerCase();
+  const preset = crewAwards.findIndex(([name]) => name.toLowerCase() === title);
+  if (preset >= 0) return preset;
+  let hash = 0;
+  for (const c of title) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+  return 30 + (hash % 3);
 }
 async function drawCard(story: Story, index: number) {
   await Promise.all([
@@ -96,7 +114,7 @@ async function drawCard(story: Story, index: number) {
     ctx.font = "900 " + size + 'px "DM Sans Variable", sans-serif';
   };
   font(49);
-  const logo = await cardLogo();
+  const logo = await artwork("/plot-twist-mark.svg");
   if (logo) ctx.drawImage(logo, 382, 77, 67, 67);
   ctx.fillText("Plot Twist", logo ? 574 : 540, 115);
   ctx.strokeStyle = fg;
@@ -115,31 +133,23 @@ async function drawCard(story: Story, index: number) {
     ctx.fillRect((1080 - w) / 2 - 8, 438 - h / 2 - 8, w + 16, h + 16);
     ctx.drawImage(photo, (1080 - w) / 2, 438 - h / 2, w, h);
   } else {
-    ctx.save();
-    ctx.translate(540, 438);
-    ctx.rotate(-0.18);
-    ctx.fillStyle = accent;
-    ctx.beginPath();
-    for (let i = 0; i < 40; i++) {
-      const r = i % 2 ? 127 : 157;
-      ctx.lineTo(
-        r * Math.cos((i * Math.PI) / 20),
-        r * Math.sin((i * Math.PI) / 20),
+    const marks = await artwork("/card-marks.png");
+    if (marks) {
+      const slot = markIndex(story);
+      ctx.drawImage(
+        marks,
+        (slot % 6) * 264,
+        Math.floor(slot / 6) * 264,
+        264,
+        264,
+        335,
+        233,
+        410,
+        410,
       );
+    } else if (logo) {
+      ctx.drawImage(logo, 410, 308, 260, 260);
     }
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = bg;
-    ctx.lineWidth = 14;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(0, -77);
-    ctx.quadraticCurveTo(12, -14, 70, 0);
-    ctx.quadraticCurveTo(12, 14, 0, 77);
-    ctx.quadraticCurveTo(-12, 14, -70, 0);
-    ctx.quadraticCurveTo(-12, -14, 0, -77);
-    ctx.stroke();
-    ctx.restore();
   }
   ctx.fillStyle = fg;
   font(38);
@@ -246,6 +256,26 @@ export function Recap({
           { title: "The Hype Machine", recipient: "Mira", tracks: [] },
           { title: "The Memory Keeper", recipient: "Dev", tracks: [] },
         ];
+    // Preserve every named recipient of an archived ballot, including ties.
+    const cardsByPerson = new Map<string, Story>();
+    function addTitle(title: string, recipient: string, tracks: string[] = []) {
+      const key = JSON.stringify([recipient, title.toLowerCase()]);
+      if (!cardsByPerson.has(key))
+        cardsByPerson.set(key, {
+          kind: "award",
+          tag: "For " + recipient,
+          title,
+          caption: "From your crew",
+          tracks,
+        });
+    }
+    for (const card of titles)
+      addTitle(card.title, card.recipient, card.tracks);
+    for (const result of group?.results ?? []) {
+      const title = awards[result.index]?.[0];
+      if (title)
+        for (const recipient of result.winners) addTitle(title, recipient);
+    }
     return [
       {
         photo: groupPhoto(group),
@@ -253,21 +283,7 @@ export function Recap({
         title: name,
         caption: "What a year we had!",
       },
-      ...titles.map((card) => ({
-        kind: "award" as const,
-        tag: card.title,
-        title: card.recipient,
-        caption: "From your crew",
-        tracks: card.tracks,
-      })),
-      ...(group?.results ?? []).flatMap(({ index, winners }) =>
-        winners.map((w) => ({
-          kind: "award" as const,
-          tag: awards[index][0] + (winners.length > 1 ? " · Joint winner" : ""),
-          title: w,
-          caption: awards[index][1],
-        })),
-      ),
+      ...cardsByPerson.values(),
       ...(
         group?.memories || [
           "The picnic that turned into a three-hour dance party in the rain.",

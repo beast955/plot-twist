@@ -83,35 +83,17 @@ test("private group lifecycle, concurrent updates, host permissions and erasure"
     await act("reveal", a.cookie, {}, 409);
     await act("settings", a.cookie, { locked: true, sharing: false });
     await act("join", "", { nickname: "Nobody" }, 403);
-    await act("vote", b.cookie, { index: 0, target: b.body.member.id }, 400);
-    await act("vote", b.cookie, { index: 12, target: a.body.member.id }, 400);
-    const category = {
-      title: "The Pancake MVP",
-      prompt: "Who makes breakfast legendary?",
-    };
-    assert.equal(a.body.awardDeck.length, 1);
-    await act("addAward", "", category, 403);
-    await act("addAward", c.cookie, { ...category, title: " " }, 400);
-    const added = (await act("addAward", b.cookie, category)).body;
-    assert.equal(added.customCount, 1);
-    assert.equal(added.awardDeck.length, 3);
-    assert.deepEqual(added.awardDeck[2], [category.title, category.prompt]);
-    assert.equal((await act("read", "")).body.awardDeck, undefined);
-    await act(
-      "addAward",
-      c.cookie,
-      { ...category, title: category.title.toUpperCase() },
-      409,
-    );
-    await act("vote", b.cookie, { index: 2, title: "Old category", target: c.body.member.id }, 409);
-    await act("vote", b.cookie, { index: 2, target: c.body.member.id });
-    await act("memory", c.cookie, { text: "A".repeat(181) }, 400);
-    await act("vote", a.cookie, { index: 0, target: c.body.member.id });
+    const category = {title:"The Pancake MVP",prompt:"Who makes breakfast legendary?"};
+    assert.equal(a.body.awardDeck.length, 30);
+    await act("addAward", b.cookie, category,409);
+    await act("vote", b.cookie,{index:0,target:a.body.member.id},409);
+    await act("giveTitle", b.cookie, { target: b.body.member.id, title:"The Hype Machine" }, 400);
+    await act("giveTitle", a.cookie, { target: b.body.member.id, title:"The Plan Maker" });
     await Promise.all([
-      act("vote", a.cookie, { index: 0, target: b.body.member.id }),
-      act("vote", b.cookie, { index: 0, target: a.body.member.id }),
-      act("memory", c.cookie, { text: "The train ride!" }),
-      act("vote", c.cookie, { index: 1, target: b.body.member.id }),
+      act("giveTitle", a.cookie, {target:b.body.member.id,title:"The Hype Machine"}),
+      act("giveTitle", b.cookie, {target:a.body.member.id,title:"The Big Heart"}),
+      act("giveTitle", c.cookie, {target:b.body.member.id,title:category.title}),
+      act("memory", c.cookie, {text:"The train ride!"})
     ]);
     const spotify = {
       service: "spotify",
@@ -142,7 +124,7 @@ test("private group lifecycle, concurrent updates, host permissions and erasure"
       undefined,
     );
     assert.equal((await act("read", "")).body.members, undefined);
-    assert.deepEqual(before.votes, { 0: b.body.member.id });
+    assert.deepEqual(before.myTitles, { [b.body.member.id]: {title:"The Hype Machine"} });
     assert.equal(before.entries, 3);
     assert.equal(before.memory, "");
     assert.equal(before.memories, undefined);
@@ -159,15 +141,11 @@ test("private group lifecycle, concurrent updates, host permissions and erasure"
       undefined,
     );
     await act("addAward", c.cookie, category, 409);
-    assert.equal(
-      result.awardDeck[result.results.at(-1).index][0],
-      category.title,
-    );
-    assert.equal(result.sharing, false);
-    assert.deepEqual(
-      result.results.map((r) => [...r.winners].sort()),
-      [["Beta", "Host"], ["Beta"], ["Gamma"]],
-    );
+    assert.equal(result.sharing,false);
+    assert.deepEqual(result.results,[]);
+    assert.deepEqual(result.titleCards.map(c=>[c.recipient,c.title]).sort(),[
+      ["Beta","The Hype Machine"],["Beta","The Pancake MVP"],["Host","The Big Heart"]
+    ]);
     assert.deepEqual(result.memories, ["The train ride!"]);
     assert.deepEqual(
       (await act("read", b.cookie)).body.results,
@@ -258,24 +236,19 @@ test("personal award links deliver privately and support owner controls", async 
   await inbox({ action: "open", id }, "", 404);
 });
 
-test("one-award round keeps the selected award as people join", async () => {
-  const host = await call({ action: "create", awardMode: "one", firstAward: 3, nickname: "Director", name: "One trophy", sharing: false });
+test("even an outdated creation form opens a full friend-first title list", async () => {
+  const host = await call({ action: "create", awardMode: "one", firstAward: 3, nickname: "Director", name: "Title test", sharing: false });
   const id = host.body.id;
   try {
-    const guest = await call({action: "join", id, nickname: "Guest"});
-    assert.deepEqual(guest.body.awardDeck.map(([title]) => title), ["The Human Jukebox"]);
-    await call({action: "vote", id, index: 0, target: host.body.member.id}, guest.cookie);
-    await call({action:"giveTitle", id, target:host.body.member.id, title:"The Navigator"},guest.cookie);
-    await call({action:"reveal",id},host.cookie,409);
-    await call({action: "addAward", id, slot: 0, title: "New name", prompt: "Who sang?"}, host.cookie, 409);
-    await call({action: "vote", id, index: 1, target: guest.body.member.id}, host.cookie, 400);
-    await call({action: "vote", id, index: 0, target: guest.body.member.id}, host.cookie);
-    const recap = await call({action: "reveal", id}, host.cookie);
-    assert.equal(recap.body.results.length, 1);
+    const guest = await call({action:"join",id,nickname:"Guest"});
+    assert.equal(guest.body.awardMode,"titles");
+    assert.equal(guest.body.awardDeck.length,30);
+    await call({action:"vote",id,index:0,target:host.body.member.id},guest.cookie,409);
+    await call({action:"giveTitle",id,target:host.body.member.id,title:"The Navigator"},guest.cookie);
+    const recap=await call({action:"reveal",id},host.cookie);
     assert.deepEqual(recap.body.titleCards,[{recipient:"Director",title:"The Navigator",tracks:[]}]);
-  } finally { await call({action: "delete", id}, host.cookie); }
+  } finally { await call({action:"delete",id},host.cookie); }
 });
-
 
 test("two friends can give a single private title from the full list and reveal immediately", async () => {
   const host = await call({action:"create", name:"Credits", nickname:"Jo", sharing:true});

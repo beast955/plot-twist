@@ -298,6 +298,45 @@ try {
   await click(a, "Delete permanently");
   await show(a, "Group deleted.");
   cleanup = undefined;
+  // Reopen the shape of a pre-title recap without writing archived data to the database.
+  const archived = await make(390,844);
+  const archiveId = "archive".padEnd(22,"0");
+  const recipient = {id:"a",name:"Mira"};
+  await archived.route("**/api/group", route=>route.fulfill({json:{
+    id:archiveId,name:"Archive",closed:true,locked:true,sharing:true,
+    member:recipient,members:[recipient,{id:"b",name:"Dev"}],
+    awardDeck:[["The Hype Machine","Who makes every little win feel huge?"]],
+    results:[{index:0,winners:["Mira","Dev"]}],memories:[]
+  }}));
+  await archived.goto(base+"/#g/"+archiveId);
+  await click(archived,"Play recap");
+  await click(archived,"Next");
+  await archived.locator('.story img[alt="For Mira · The Hype Machine · From your crew"]').waitFor();
+  const archiveDownload = archived.waitForEvent("download");
+  await click(archived,"Save PNG");
+  const archiveFile = await archiveDownload;
+  const archivePng = await readFile(await archiveFile.path());
+  if (process.env.SHOTS) await archiveFile.saveAs(process.env.SHOTS + "/hype-title.png");
+  const actual = await sharp(archivePng).extract({left:335,top:233,width:410,height:410}).removeAlpha().raw().toBuffer();
+  const expectedBadge = await archived.evaluate(async () => {
+    const image = new Image();
+    image.src = "/card-marks.png";
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 410;
+    canvas.getContext("2d").drawImage(image,0,0,264,264,0,0,410,410);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  const reference = await sharp(Buffer.from(expectedBadge,"base64")).ensureAlpha().raw().toBuffer();
+  let matched=0,total=0;
+  for(let i=0;i<410*410;i++) {
+    if(reference[i*4+3]<250) continue;
+    total++;
+    if([0,1,2].every(k=>Math.abs(actual[i*3+k]-reference[i*4+k])<18)) matched++;
+  }
+  assert.ok(total>50000 && matched/total>0.93,"Downloaded Hype Machine card contains the megaphone illustration");
+  await click(archived,"Next");
+  await archived.locator('.story img[alt="For Dev · The Hype Machine · From your crew"]').waitFor();
   assert.deepEqual(errors, []);
   assert.deepEqual(policyReports, []);
   console.log(

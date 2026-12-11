@@ -7,3 +7,5 @@ The lamp and clapperboard are original interface drawings. Fonts are bundled loc
 The public sample poster restores the original generated sunset photograph from Plot Twist’s first design.
 
 The opening score and three alternate instrumental arrangements were composed for Plot Twist and are served locally as AAC.
+
+The illustrated title badges use Lucide icon paths. Artwork and exports use the same local sprite. Regenerate it with node scripts/render-card-marks.mjs. The icon license is in public/card-marks-LICENSE.txt.
