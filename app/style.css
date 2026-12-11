@@ -1996,3 +1996,197 @@ nav .outline {
     margin: 12px auto;
   }
 }
+.palette {
+  --vibe: #e8d8ff;
+  --vibe-ink: #523179;
+  text-align: left;
+  padding: 4px 0;
+}
+.palette[data-vibe="softspot"] {
+  --vibe: #ffe0e9;
+  --vibe-ink: #813555;
+}
+.palette[data-vibe="onaux"] {
+  --vibe: #d9efca;
+  --vibe-ink: #355c32;
+}
+.palette-label {
+  font-size: 0.83rem;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+.vibe-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.vibe-tabs button {
+  border: 1px solid #cdbbd7;
+  border-radius: 12px;
+  background: #fffdf8;
+  color: #392542;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 0.84rem;
+  gap: 5px;
+}
+.vibe-tabs button[aria-pressed="true"] {
+  background: var(--vibe);
+  color: var(--vibe-ink);
+  border-color: var(--vibe-ink);
+  box-shadow: 0 2px 0 var(--vibe-ink);
+}
+.vibe-tabs svg {
+  width: 16px;
+  height: 16px;
+}
+.vibe-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 13px 0 7px;
+}
+.vibe-question h3 {
+  font:
+    italic 400 1.55rem/1.04 "Instrument Serif",
+    Georgia,
+    serif;
+  margin: 0;
+  letter-spacing: -0.02em;
+  color: #30203a;
+}
+.vibe-question button {
+  min-width: 42px;
+  min-height: 42px;
+  border: 1.5px solid var(--vibe-ink);
+  border-radius: 12px;
+  color: var(--vibe-ink);
+  background: var(--vibe);
+}
+.vibe-question button span {
+  display: grid;
+  place-items: center;
+}
+.vibe-answers {
+  display: grid;
+  gap: 6px;
+}
+.vibe-answer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  background: #fffdf8;
+  border: 1px solid #cebfcd;
+  border-radius: 12px;
+  padding: 9px 12px;
+  color: #392542;
+  text-align: left;
+  font-size: 0.94rem;
+  line-height: 1.23;
+}
+.vibe-answer i {
+  flex: none;
+  border: 1px solid #b5a3b9;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+}
+.vibe-answer[aria-pressed="true"] {
+  background: var(--vibe);
+  border-color: var(--vibe-ink);
+}
+.vibe-answer[aria-pressed="true"] i {
+  background: var(--vibe-ink);
+  color: white;
+  border-color: transparent;
+}
+.custom-line summary,
+.group-music summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #603984;
+  padding: 8px 0;
+}
+.picked-line {
+  font-size: 0.88rem;
+  color: #4e3362;
+  overflow-wrap: anywhere;
+}
+.group-music {
+  border-top: 1px dashed #cbb8d1;
+  margin-top: 18px;
+  padding-top: 5px;
+}
+.group-music summary svg {
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.group-music ul {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+}
+.group-music li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e8dced;
+  gap: 7px;
+  padding: 7px 0;
+}
+.group-music li div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.group-music a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #eadcf7;
+  color: #512d69;
+  padding: 6px 8px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+}
+.group-music select {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #baabba;
+  border-radius: 10px;
+  min-height: 42px;
+  padding: 0 8px;
+}
+.group-music form button {
+  margin-right: 10px;
+}
+@media (max-width: 390px) {
+  .vibe-tabs button {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.77rem;
+  }
+}
+.solo-palette {
+  max-width: 530px;
+  margin: 18px auto;
+}
+.solo-palette h1 {
+  font-size: clamp(2.5rem, 5vw, 3.7rem);
+  line-height: 1;
+  margin: 0 0 20px;
+  color: #30203a;
+}
+.solo-palette .primary {
+  margin: 14px 0 4px;
+}
+.solo-palette .custom-line label {
+  display: grid;
+  gap: 5px;
+}

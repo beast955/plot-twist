@@ -31,7 +31,8 @@ import {
 import { AwardStamp, artColors } from "./award-art";
 import { Cover } from "./cover";
 import { GroupLineForm } from "./line-dice";
-import { groupLines } from "../lib/line-decks";
+import { PalettePicker } from "./palette-picker";
+import { GroupMusic } from "./music-profiles";
 import { Recap } from "./recap";
 
 type Screen =
@@ -80,6 +81,8 @@ export default function App() {
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [step, setStep] = useState(0);
+  const [musicFirst, setMusicFirst] = useState(false);
+  const [starter, setStarter] = useState("");
   const serial = useRef(0);
   const reduced = useReducedMotion();
   function go(to: Screen) {
@@ -102,6 +105,7 @@ export default function App() {
     } catch {}
   }
   async function open(id: string) {
+    setStarter("");
     if (!codePattern.test(id)) {
       go("invite");
       setError("Paste a valid Plot Twist link or code.");
@@ -454,15 +458,41 @@ export default function App() {
                     ) : (
                       <form
                         onSubmit={form((d) =>
-                          mutate("join", { nickname: d.get("nickname") }),
+                          mutate(
+                            "join",
+                            {
+                              nickname: d.get("nickname"),
+                              ...(starter && { starter }),
+                            },
+                            "group",
+                            starter ? "Your line is in the recap." : "",
+                          ),
                         )}
                       >
+                        <PalettePicker
+                          kind="group"
+                          value={starter}
+                          onPick={setStarter}
+                          disabled={busy}
+                        />
+                        {starter && (
+                          <p className="picked-line">
+                            Your pick · {starter}{" "}
+                            <button
+                              type="button"
+                              className="link"
+                              onClick={() => setStarter("")}
+                            >
+                              Clear
+                            </button>
+                          </p>
+                        )}
                         {nickname}
                         <small>
                           Your nickname is visible to members. Votes stay
                           private. Use this browser to return.
                         </small>
-                        {submit("Join group")}
+                        {submit(starter ? "Join & save my pick" : "Join group")}
                       </form>
                     )}
                   </>
@@ -506,18 +536,36 @@ export default function App() {
                       </>
                     ) : (
                       <>
+                        {!g.locked ? (
+                          <div className="invite">
+                            <div>
+                              <b>Invite your friends</b>
+                              <small>Anyone with the link can join.</small>
+                            </div>
+                            <button
+                              className="icon"
+                              aria-label="Copy invite link"
+                              onClick={() => copy()}
+                            >
+                              <Copy />
+                            </button>
+                            <button
+                              className="icon"
+                              aria-label="Share invite link"
+                              onClick={() => copy(true)}
+                            >
+                              <Share2 />
+                            </button>
+                          </div>
+                        ) : (
+                          <small>New invites are paused.</small>
+                        )}
                         {!g.memory && (
                           <GroupLineForm
                             key={g.id}
                             compact
                             busy={busy}
-                            initial={
-                              groupLines[
-                                (g.id.charCodeAt(0) +
-                                  g.member!.id.charCodeAt(0)) %
-                                  groupLines.length
-                              ]
-                            }
+                            initial=""
                             onSave={(text) =>
                               mutate(
                                 "memory",
@@ -557,30 +605,6 @@ export default function App() {
                               </div>
                             </div>
                           )}
-                        {!g.locked ? (
-                          <div className="invite">
-                            <div>
-                              <b>Invite your friends</b>
-                              <small>Anyone with the link can join.</small>
-                            </div>
-                            <button
-                              className="icon"
-                              aria-label="Copy invite link"
-                              onClick={() => copy()}
-                            >
-                              <Copy />
-                            </button>
-                            <button
-                              className="icon"
-                              aria-label="Share invite link"
-                              onClick={() => copy(true)}
-                            >
-                              <Share2 />
-                            </button>
-                          </div>
-                        ) : (
-                          <small>New invites are paused.</small>
-                        )}
                         <h3>
                           <UsersRound size={18} /> Members · {members.length}/30
                         </h3>
@@ -618,7 +642,10 @@ export default function App() {
                         </button>
                         <button
                           className="outline wide"
-                          onClick={() => go("memory")}
+                          onClick={() => {
+                            setMusicFirst(false);
+                            go("memory");
+                          }}
                         >
                           <PenLine />
                           {g.memory ? "Edit your memory" : "Add a memory"}
@@ -685,6 +712,32 @@ export default function App() {
                       </>
                     )}
                   </>
+                )}
+                {screen === "group" && g.member && (
+                  <GroupMusic
+                    key={g.id}
+                    members={members}
+                    me={members.find((m) => m.id === g.member?.id) ?? g.member}
+                    busy={busy}
+                    onMusicMemory={
+                      g.closed
+                        ? undefined
+                        : () => {
+                            setMusicFirst(true);
+                            go("memory");
+                          }
+                    }
+                    onSave={(service, url) =>
+                      mutate(
+                        "musicProfile",
+                        { service, url },
+                        "group",
+                        url
+                          ? "Music profile shared with your group."
+                          : "Music profile removed.",
+                      )
+                    }
+                  />
                 )}
                 {screen === "vote" && (
                   <>
@@ -839,6 +892,7 @@ export default function App() {
                     <GroupLineForm
                       key={g.id}
                       initial={g.memory || ""}
+                      musicFirst={musicFirst}
                       busy={busy}
                       onSave={(text) =>
                         mutate("memory", { text }, "group", "Memory saved.")

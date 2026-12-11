@@ -1,0 +1,35 @@
+{
+ "sidequest": {
+   "label":"Side quest","group":[
+    ["The plan changes. What do you do?","Take the detour and call it research.","Find snacks. Suddenly the detour has a purpose."],
+    ["What makes an ordinary hangout a story?","Someone saying, ‘I know a place,’ with zero evidence.","The five-minute errand that needs a part two."],
+    ["What belongs in the blooper reel?","All of us confidently walking the wrong way.","The group photo where nobody got the countdown right."]
+   ],"friend":[
+    ["What award would you hand them?","Best at turning a short walk into a whole episode.","Most likely to find our next favourite spot by accident."],
+    ["Why would you pick them for a road trip?","For making the wrong exit feel like the right one.","For having a backup snack and absolutely no backup plan."],
+    ["What’s their signature move?","Making ‘one more stop’ sound like a great idea.","Getting everyone to say yes to something tiny and ridiculous."]
+   ]
+ },
+ "softspot":{
+   "label":"Soft spot","group":[
+    ["Which little moment stays with you?","The seat someone saved before I even arrived.","That walk home when nobody was in a hurry to leave."],
+    ["What would you keep from this year?","The voice notes I played twice.","The way the table got bigger whenever someone new showed up."],
+    ["How does this crew say ‘I care’?","A plate set aside for the friend running late.","A ‘home safe?’ message before anyone goes to sleep."]
+   ],"friend":[
+    ["Which detail feels most like them?","For saving me a seat without making a thing of it.","For remembering the tiny detail I mentioned once."],
+    ["What would their thank-you note say?","Thanks for sitting with me when I had nothing to say.","Thanks for celebrating my small news like it was front-page stuff."],
+    ["When do you miss them most?","When there’s a joke only they would get.","When the walk home could use their company."]
+   ]
+ },
+ "onaux":{
+   "label":"On aux","group":[
+    ["Where does the soundtrack kick in?","The ride home, right when everyone knows the chorus.","The kitchen, when cooking turns into a tiny concert."],
+    ["What song moment deserves the credits?","The one where the quietest friend knew every word.","That beat drop nobody managed to hit at the same time."],
+    ["Which sound would you bottle?","Everyone singing a different version of the same lyric.","The laugh that interrupts every serious voice note."]
+   ],"friend":[
+    ["What’s their award on aux duty?","Best at finding the song the whole car knows.","Most likely to turn a kitchen into a dance floor."],
+    ["Why does the playlist need them?","For knowing when the room needs an old favourite.","For sneaking one new track into everyone’s rotation."],
+    ["What would you put on their tour poster?","Lead vocalist of the back seat.","Headliner of the two-person kitchen disco."]
+   ]
+ }
+}

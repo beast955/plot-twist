@@ -92,7 +92,35 @@ test("private group lifecycle, concurrent updates, host permissions and erasure"
       act("memory", c.cookie, { text: "The train ride!" }),
       act("vote", c.cookie, { index: 1, target: b.body.member.id }),
     ]);
+    const spotify = {
+      service: "spotify",
+      url: "https://open.spotify.com/user/test-fixture?si=test",
+    };
+    await act("musicProfile", "", spotify, 403);
+    await act(
+      "musicProfile",
+      b.cookie,
+      { ...spotify, url: "https://example.org/user/test" },
+      400,
+    );
+    await act("musicProfile", b.cookie, spotify);
+    await act("musicProfile", b.cookie, {
+      service: "youtube",
+      url: "https://www.youtube.com/@fixture",
+    });
     const before = (await act("read", a.cookie)).body;
+    assert.deepEqual(
+      before.members.find((m) => m.id === b.body.member.id).profiles,
+      {
+        spotify: "https://open.spotify.com/user/test-fixture",
+        youtube: "https://music.youtube.com/@fixture",
+      },
+    );
+    assert.equal(
+      before.members.find((m) => m.id === a.body.member.id).profiles,
+      undefined,
+    );
+    assert.equal((await act("read", "")).body.members, undefined);
     assert.deepEqual(before.votes, { 0: b.body.member.id });
     assert.equal(before.entries, 3);
     assert.equal(before.memory, "");
@@ -100,6 +128,15 @@ test("private group lifecycle, concurrent updates, host permissions and erasure"
     assert.equal(before.results, undefined);
     const result = (await act("reveal", a.cookie)).body;
     assert.equal(result.closed, true);
+    const cleaned = await act("musicProfile", b.cookie, {
+      service: "spotify",
+      url: "",
+    });
+    assert.equal(
+      cleaned.body.members.find((m) => m.id === b.body.member.id).profiles
+        .spotify,
+      undefined,
+    );
     await act("addAward", c.cookie, category, 409);
     assert.equal(
       result.awardDeck[result.results.at(-1).index][0],

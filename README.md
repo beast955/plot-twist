@@ -4,11 +4,15 @@
 
 Mobile-first group awards and memory recap built with Next.js App Router, TypeScript, Motion, Zod, PostgreSQL and Canvas. Production uses Vercel and a Neon database in Singapore. The app needs no AI credentials, external font servers or paid services at runtime.
 
-## Quick contributions
+## Personality palettes and music
 
-On the homepage, **Roll for the chat** gives anyone a shareable group line without making a room. Rolls shuffle a local deck. In a room, **Use this line** saves the suggested line as a memory in one tap. **Roll again** and the editable text let members make it their own. Groups of two to six can also cast their first award vote directly from the room. Personal award senders get a separate deck of kind lines for one friend.
+The [standalone palette](https://plottwist-recap.vercel.app/play) works immediately without a group or login. A friend opening a group invitation or personal award link can choose **Side quest**, **Soft spot**, or **On aux**. Each question comes with two ready answers. The dice picks a different question for the selected vibe. A group invitee can save an answer alongside their nickname in one submission. A personal award sender can select a line and send it anonymously. Custom writing and song-based lines sit under **Write your own or use a song**.
 
-**Use a song** accepts a title or a supported public Spotify track, Apple Music song, YouTube or YouTube Music video link. The server requests only the title from the provider’s public metadata endpoint. Accounts and listening histories are never imported. If the provider is unavailable, entering the title works offline in the composer. **Remix on device** appears for rolled lines on browsers with an installed and available Prompt API model. Song metadata and private room content are excluded from the model input.
+The shipped deck combines 18 hand-written question cards with six cards whose answers were generated with the Apple Foundation Models on-device LLM and reviewed before publication. Every phone loads the ready answers instantly. On compatible browsers with the English Prompt API model already available, **Remix these choices on device** generates two fresh answers from the selected vibe and a public game question. No nickname, profile, track metadata, or private memory is sent to a model. To regenerate the six prepared cards on a supported Mac, run `swift scripts/generate-palette.swift`, review the answers in `lib/generated-palette.json`, then build and test.
+
+In a room, **Group music profiles** lets each member add or remove their own public Spotify, YouTube Music, or Apple Music profile. Other members can open those profiles. **Pick a music memory** opens the music-themed palette. Profile links do not grant access to listening history. **Use a song** also accepts a title or supported public track link and looks up its title. Public music profile links are visible only to members through the app, including after reveal. Deleting the room deletes its saved profiles.
+
+On the homepage **Roll for the chat** provides a shareable line before joining a room. Groups of two to six can cast their first vote directly from the room.
 
 ## Personal awards
 

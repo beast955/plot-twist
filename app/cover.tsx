@@ -18,6 +18,7 @@ import {
 } from "motion/react";
 import { useState } from "react";
 import { awards } from "../lib/shared";
+import { PalettePicker } from "./palette-picker";
 import { LineDice } from "./line-dice";
 import { AwardPreview } from "./award-preview";
 function Sticker() {
@@ -155,6 +156,14 @@ export function Cover({
           </div>
           {chatLine && (
             <div className="chat-roll-result">
+              <PalettePicker
+                kind="group"
+                value={chatLine}
+                onPick={(line) => {
+                  setChatLine(line);
+                  setCopied(false);
+                }}
+              />
               <p aria-live="polite">{chatLine}</p>
               <button onClick={shareLine}>
                 <Copy size={16} />
@@ -163,6 +172,9 @@ export function Cover({
             </div>
           )}
           <div className="sample-shortcut home-links">
+            <a className="plain preview personal-link" href="/play">
+              Try the palette
+            </a>
             <a className="plain preview personal-link" href="/awards">
               <Star size={16} />
               Get my award link

@@ -102,6 +102,16 @@ try {
       ),
     );
   }
+  await b.getByRole("link", { name: "Try the palette" }).click();
+  await b.locator(".vibe-answer").last().waitFor();
+  assert.equal(await b.locator(".vibe-tabs button").count(), 3);
+  assert.equal(await b.locator(".vibe-answer").count(), 2);
+  const lastPick = await b.locator(".vibe-answer").last().boundingBox();
+  assert.ok(lastPick && lastPick.y + lastPick.height <= b.viewportSize().height);
+  await shot(b, "mobile-palette");
+  await b.locator(".vibe-answer").first().click();
+  assert.ok(await b.getByRole("button", { name: "Share my line" }).isEnabled());
+  await b.goto(base);
   await click(b, "Pause moving awards");
   assert.equal(
     await b
@@ -154,9 +164,13 @@ try {
   await a.locator("input[name=nickname]").fill("River");
   await click(a, "Create group");
   await show(a, "Weekend crew");
-  await click(a, "Roll a line");
-  await click(a, "Roll again");
-  const pick = await a.getByLabel("Suggested line").inputValue();
+  await click(a, "Soft spot");
+  const q = await a.locator(".vibe-question h3").innerText();
+  await click(a, "Roll a new question");
+  assert.notEqual(await a.locator(".vibe-question h3").innerText(), q);
+  const choice = a.locator(".vibe-answer").first();
+  const pick = await choice.innerText();
+  await choice.click();
   assert.ok(pick.length > 8);
   await click(a, "Use this line");
   await show(a, "Your line is in the recap.");
@@ -171,12 +185,27 @@ try {
   }
   b = await visitInvitation(b, link);
   await b.locator("input[name=nickname]").fill("Sky");
-  await click(b, "Join group");
+  await click(b, "On aux");
+  const starter = await b.locator(".vibe-answer").last().innerText();
+  await b.locator(".vibe-answer").last().click();
+  await click(b, "Join & save my pick");
   await show(b, "Sky (you)");
   await a.reload();
   await show(a, "Sky");
   assert.equal(await b.getByLabel("Host settings").count(), 0);
-  await click(b, "Add a memory");
+  await b.locator(".group-music summary").click();
+  await b.getByLabel("Your public profile link").fill("https://open.spotify.com/user/spotify");
+  await click(b, "Save profile");
+  await show(b, "Music profile shared with your group.");
+  await a.reload();
+  await a.locator(".group-music summary").click();
+  const profile = a.getByRole("link", { name: "Sky on Spotify" });
+  assert.equal(await profile.getAttribute("href"), "https://open.spotify.com/user/spotify");
+  await click(b, "Edit your memory");
+  assert.equal(
+    await b.getByLabel("Your memory", { exact: true }).inputValue(),
+    starter,
+  );
   await b
     .getByLabel("Your memory", { exact: true })
     .fill("Dancing in the rain");

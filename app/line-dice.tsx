@@ -1,23 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Dice5, Music2, Sparkles } from "lucide-react";
+import { Dice5, Music2 } from "lucide-react";
+import { PalettePicker } from "./palette-picker";
 import { groupLines, friendLines } from "../lib/line-decks";
 
-type LocalSession = {
-  prompt: (input: string, options: { signal: AbortSignal }) => Promise<string>;
-  destroy: () => void;
-};
-type LocalModel = {
-  availability: (options: typeof language) => Promise<string>;
-  create: (
-    options: typeof language & { signal: AbortSignal },
-  ) => Promise<LocalSession>;
-};
-const language = {
-  expectedInputs: [{ type: "text", languages: ["en"] }],
-  expectedOutputs: [{ type: "text", languages: ["en"] }],
-};
 export function LineDice({
   kind,
   value,
@@ -37,28 +24,12 @@ export function LineDice({
     [song, setSong] = useState(""),
     [songOpen, setSongOpen] = useState(false),
     [loading, setLoading] = useState(false),
-    [warning, setWarning] = useState(""),
-    [canRemix, setCanRemix] = useState(false),
-    [seed, setSeed] = useState("");
+    [warning, setWarning] = useState("");
   const latest = useRef(value);
   latest.current = value;
   const active = useRef<AbortController | null>(null);
   const reduced = useReducedMotion();
-  useEffect(() => {
-    let here = true;
-    const model = (window as Window & { LanguageModel?: LocalModel })
-      .LanguageModel;
-    model
-      ?.availability(language)
-      .then((status) => {
-        if (here) setCanRemix(status === "available");
-      })
-      .catch(() => {});
-    return () => {
-      here = false;
-      active.current?.abort();
-    };
-  }, []);
+  useEffect(() => () => active.current?.abort(), []);
   function roll() {
     if (!remaining.current.length) {
       const pool = deck.filter((line) => line !== value);
@@ -71,14 +42,14 @@ export function LineDice({
     const line = remaining.current.pop()!;
     setTurn((t) => t + 1);
     setWarning("");
-    setSeed(line);
+
     onChange(line);
   }
   async function music() {
     let title = song.trim();
     if (!title) return;
     setWarning("");
-    setSeed("");
+
     const controller = new AbortController();
     active.current = controller;
     setLoading(true);
@@ -117,64 +88,32 @@ export function LineDice({
       if (!controller.signal.aborted) setLoading(false);
     }
   }
-  async function remix() {
-    const model = (window as Window & { LanguageModel?: LocalModel })
-      .LanguageModel;
-    if (!model || !seed) return;
-    const controller = new AbortController();
-    active.current = controller;
-    const signal = AbortSignal.any([
-      controller.signal,
-      AbortSignal.timeout(9000),
-    ]);
-    let session: LocalSession | undefined;
-    setLoading(true);
-    setWarning("");
-    try {
-      session = await model.create({ ...language, signal });
-      const result = (
-        await session.prompt(
-          "Rephrase this friendly " +
-            (kind === "group" ? "group recap line" : "award for a friend") +
-            " in one playful sentence under 125 characters. Return only the sentence. Avoid invented personal details, sensitive traits, insults, or names. Line: " +
-            seed,
-          { signal },
-        )
-      )
-        .trim()
-        .replace(/^["“]|["”]$/g, "");
-      if (!result || result.length > 150 || /[\r\n]/.test(result))
-        throw Error();
-      if (latest.current === value && !controller.signal.aborted)
-        onChange(result);
-    } catch {
-      if (!controller.signal.aborted)
-        setWarning("That remix didn’t work. You can roll another line.");
-    } finally {
-      session?.destroy();
-      if (!controller.signal.aborted) setLoading(false);
-    }
-  }
   return (
     <div className="dice-tools">
       <div className="dice-buttons">
-        <button
-          type="button"
-          className="dice-roll"
-          disabled={disabled || loading}
-          onClick={roll}
-        >
-          <motion.span
-            key={turn}
-            animate={
-              turn && !reduced ? { rotate: [-22, 24, -10, 0] } : { rotate: 0 }
-            }
-            transition={{ duration: 0.36 }}
+        {homepage && (
+          <button
+            type="button"
+            className="dice-roll"
+            disabled={disabled || loading}
+            onClick={roll}
           >
-            <Dice5 size={21} />
-          </motion.span>
-          {turn ? "Roll again" : homepage ? "Roll for the chat" : "Roll a line"}
-        </button>
+            <motion.span
+              key={turn}
+              animate={
+                turn && !reduced ? { rotate: [-22, 24, -10, 0] } : { rotate: 0 }
+              }
+              transition={{ duration: 0.36 }}
+            >
+              <Dice5 size={21} />
+            </motion.span>
+            {turn
+              ? "Roll again"
+              : homepage
+                ? "Roll for the chat"
+                : "Roll a line"}
+          </button>
+        )}
         {!homepage && (
           <button
             type="button"
@@ -188,17 +127,6 @@ export function LineDice({
           >
             <Music2 size={16} />
             Use a song
-          </button>
-        )}
-        {canRemix && seed && (
-          <button
-            type="button"
-            className="song-toggle"
-            disabled={disabled || loading}
-            onClick={remix}
-          >
-            <Sparkles size={16} />
-            Remix on device
           </button>
         )}
       </div>
@@ -237,11 +165,13 @@ export function LineDice({
 export function GroupLineForm({
   initial,
   compact,
+  musicFirst,
   busy,
   onSave,
 }: {
   initial: string;
   compact?: boolean;
+  musicFirst?: boolean;
   busy: boolean;
   onSave: (line: string) => void;
 }) {
@@ -260,24 +190,39 @@ export function GroupLineForm({
           <h3>One line for the credits</h3>
         </div>
       )}
-      <label>
-        {compact ? "Suggested line" : "Your memory"}
-        <textarea
-          name="text"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          maxLength={180}
-          required
-          rows={2}
-          placeholder="Write a memory or roll for an idea"
-        />
-      </label>
-      <LineDice
+      <PalettePicker
         kind="group"
+        musicFirst={musicFirst}
         value={value}
-        onChange={setValue}
+        onPick={setValue}
         disabled={busy}
       />
+      {compact && value && (
+        <p className="picked-line" role="status">
+          {value}
+        </p>
+      )}
+      <details open={compact ? undefined : true} className="custom-line">
+        <summary>Write your own or use a song</summary>
+        <label>
+          {compact ? "Suggested line" : "Your memory"}
+          <textarea
+            name="text"
+            aria-label={compact ? "Suggested line" : "Your memory"}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            maxLength={180}
+            rows={2}
+            placeholder="Write a memory or roll for an idea"
+          />
+        </label>
+        <LineDice
+          kind="group"
+          value={value}
+          onChange={setValue}
+          disabled={busy}
+        />
+      </details>
       <button
         className={compact ? "small primary" : "primary wide"}
         disabled={busy || !value.trim()}
@@ -286,7 +231,7 @@ export function GroupLineForm({
       </button>
       <small>
         {compact
-          ? "Edit it, reroll, or use it as is. Only the line appears in the recap."
+          ? "Only your chosen line appears in the recap."
           : "Shown without your name when the host reveals the recap."}
       </small>
     </form>

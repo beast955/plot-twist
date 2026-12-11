@@ -36,7 +36,10 @@ try {
     assert.equal(await a.evaluate(() => navigator.clipboard.readText()), url);
   }
   await b.goto(url);
-  await b.getByRole("button", { name: "Roll a line" }).click();
+  await b.getByRole("button", { name: "Soft spot" }).click();
+  await b.getByRole("button", { name: "Roll a new question" }).click();
+  await b.locator(".vibe-answer").first().click();
+  await b.getByText("Write your own or use a song", { exact: true }).click();
   const rolled = await b.getByLabel("Your anonymous award").inputValue();
   assert.ok(rolled.length);
   await b.getByRole("button", { name: "Use a song" }).click();

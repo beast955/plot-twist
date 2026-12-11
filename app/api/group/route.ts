@@ -12,6 +12,7 @@ import {
 } from "../../../lib/shared";
 
 import { clean, reply, error, readInput } from "../../../lib/api-input";
+import { profileUrl } from "../../../lib/music-profiles";
 export const runtime = "nodejs";
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const random = (n = 16) => randomBytes(n).toString("base64url");
@@ -24,8 +25,19 @@ const command = z.discriminatedUnion("action", [
     nickname,
     sharing: z.boolean(),
   }),
-  z.strictObject({ action: z.literal("join"), id, nickname }),
+  z.strictObject({
+    action: z.literal("join"),
+    id,
+    nickname,
+    starter: clean(180).optional(),
+  }),
   z.strictObject({ action: z.literal("read"), id }),
+  z.strictObject({
+    action: z.literal("musicProfile"),
+    id,
+    service: z.enum(["spotify", "youtube", "apple"]),
+    url: z.string().max(1000),
+  }),
   z.strictObject({
     action: z.literal("addAward"),
     id,
@@ -77,7 +89,11 @@ function view(r: Room, token: string, set = false) {
     data.customCount = r.customCount ?? 0;
     data.host = me === r.people[0];
     data.member = { id: me.id, name: me.name };
-    data.members = r.people.map(({ name, id }) => ({ name, id }));
+    data.members = r.people.map(({ name, id, profiles }) => ({
+      name,
+      id,
+      ...(profiles && { profiles }),
+    }));
     if (closed) {
       data.results = r.results;
       data.memories = r.memories;
@@ -188,6 +204,7 @@ export async function POST(req: NextRequest) {
           return error("That nickname is taken. Pick another one.", 409);
         token = random(32);
         add(room, c.nickname, token);
+        if (c.starter) room.notes[note(token)] = c.starter;
       } else {
         if (!me) return error("Join this group first.", 403);
         if (
@@ -203,6 +220,17 @@ export async function POST(req: NextRequest) {
             path: "/api/group",
           });
           return res;
+        }
+        if (c.action === "musicProfile") {
+          const url = c.url && profileUrl(c.service, c.url);
+          if (c.url && !url)
+            return error("Use a public profile link for this music service.");
+          const profiles = { ...me.profiles };
+          if (url) profiles[c.service] = url;
+          else delete profiles[c.service];
+          me.profiles = profiles;
+          save(JSON.stringify(room));
+          return view(room, token);
         }
         if (room.closed) return error("The recap has been revealed.", 409);
         if (c.action === "settings") {

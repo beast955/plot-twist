@@ -1,0 +1,38 @@
+{
+  "onaux": {
+    "friend": [
+      "What earns this friend a permanent place on aux duty?",
+      "For picking a chorus even the back seat knows.",
+      "For handing over the aux just when my favourite song comes on."
+    ],
+    "group": [
+      "The last song is ending. What does our group do?",
+      "Clap like the kitchen just sold out a stadium.",
+      "We sing the last verse."
+    ]
+  },
+  "sidequest": {
+    "friend": [
+      "What tiny adventure would you trust them with?",
+      "Organizing a puzzle night.",
+      "Finding the missing key."
+    ],
+    "group": [
+      "The café is closed. What’s our next move?",
+      "Check the map for a shortcut.",
+      "Follow the smell of fresh bread and see where we land."
+    ]
+  },
+  "softspot": {
+    "friend": [
+      "Which small kindness would you give them an award for?",
+      "Listening when I was stressed.",
+      "Bringing snacks after a long shift."
+    ],
+    "group": [
+      "Which small gesture deserves a place in the credits?",
+      "Leaving a snack on the table.",
+      "Holding the door open for someone."
+    ]
+  }
+}

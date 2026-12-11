@@ -14,6 +14,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { Recap } from "../recap";
+import { PalettePicker } from "../palette-picker";
 import { LineDice } from "../line-dice";
 import type { InboxView, AwardNote } from "../../lib/inbox";
 import { codePattern } from "../../lib/shared";
@@ -234,31 +235,47 @@ export function AwardInboxPage() {
                     They can choose to share the card.
                   </p>
                   <form onSubmit={submit}>
-                    <LineDice
+                    <PalettePicker
                       kind="friend"
                       value={text}
                       disabled={busy}
-                      onChange={(line) => {
+                      onPick={(line) => {
                         setText(line);
                         requestId.current = "";
                       }}
                     />
-                    <label>
-                      Your anonymous award
-                      <textarea
+                    {text && (
+                      <p className="picked-line" role="status">
+                        {text}
+                      </p>
+                    )}
+                    <details className="custom-line">
+                      <summary>Write your own or use a song</summary>
+                      <LineDice
+                        kind="friend"
                         value={text}
-                        onChange={(e) => {
-                          setText(e.target.value);
+                        disabled={busy}
+                        onChange={(line) => {
+                          setText(line);
                           requestId.current = "";
                         }}
-                        required
-                        maxLength={160}
-                        placeholder="For always texting “home safe?”"
                       />
-                    </label>
-                    <small>
-                      Keep it kind. Leave your name off for a surprise.
-                    </small>
+                      <label>
+                        Your anonymous award
+                        <textarea
+                          value={text}
+                          onChange={(e) => {
+                            setText(e.target.value);
+                            requestId.current = "";
+                          }}
+                          maxLength={160}
+                          placeholder="For always texting “home safe?”"
+                        />
+                      </label>
+                      <small>
+                        Keep it kind. Leave your name off for a surprise.
+                      </small>
+                    </details>
                     <button
                       className="primary wide"
                       disabled={busy || !text.trim()}

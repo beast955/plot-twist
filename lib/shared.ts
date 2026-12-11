@@ -21,7 +21,11 @@ export type AwardDeck = { awardDeck?: Award[]; customCount?: number };
 export function groupAwards(group?: AwardDeck): readonly Award[] {
   return group?.awardDeck ?? awards;
 }
-export type Member = { id: string; name: string };
+export type Member = {
+  id: string;
+  name: string;
+  profiles?: import("./music-profiles").MusicProfiles;
+};
 export type Result = { index: number; winners: string[] };
 export type Group = AwardDeck & {
   id: string;
