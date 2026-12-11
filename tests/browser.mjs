@@ -1,0 +1,214 @@
+import { chromium, firefox, webkit } from "playwright";
+import { createServer } from "node:http";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const base = process.env.BASE_URL || "http://127.0.0.1:3181";
+const engine =
+  process.env.PLOT_TWIST_BROWSER || process.env.GROUPLORE_BROWSER || "chromium";
+const browserType = { chromium, firefox, webkit }[engine];
+assert.ok(browserType, "Unsupported test browser");
+const browser = await browserType.launch({
+  channel:
+    engine === "chromium" ? process.env.CHROME_CHANNEL || "chrome" : undefined,
+  headless: true,
+});
+const errors = [];
+const policyReports = [];
+const make = async (width, height) => {
+  const ctx = await browser.newContext({
+    viewport: { width, height },
+    hasTouch: width < 600,
+    permissions:
+      engine === "chromium" ? ["clipboard-read", "clipboard-write"] : [],
+    acceptDownloads: true,
+  });
+  await ctx.exposeBinding("reportPolicyViolation", (_, directive) =>
+    policyReports.push(directive),
+  );
+  await ctx.addInitScript(() =>
+    document.addEventListener("securitypolicyviolation", (e) => {
+      if (e.disposition === "enforce")
+        void window.reportPolicyViolation(e.effectiveDirective);
+    }),
+  );
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(20000);
+  page.on("pageerror", (e) => errors.push(e.message));
+  return page;
+};
+const click = async (p, name) => {
+  await p.bringToFront();
+  await p.getByRole("button", { name, exact: true }).click();
+};
+const show = (p, text) =>
+  p.getByText(text, { exact: true }).first().waitFor({ state: "visible" });
+const shot = async (p, name) => {
+  if (process.env.SHOTS)
+    await p.screenshot({
+      path: process.env.SHOTS + "/" + name + ".png",
+      fullPage: true,
+    });
+};
+let a, b, invitePage, cleanup;
+async function visitInvitation(page, link) {
+  const target = new URL(link);
+  assert.equal(target.origin, base);
+  assert.match(target.hash, /^#g\/[\w-]{22}$/);
+  // An actual, separate origin, owned by this test. No invite leaves the local fixture.
+  invitePage = createServer((_req, res) => {
+    res.writeHead(200, {
+      "content-type": "text/html",
+      "cache-control": "no-store",
+    });
+    res.end(
+      '<!doctype html><title>Invitation test</title><a href="' +
+        target.origin +
+        "/" +
+        target.hash +
+        '">Open Plot Twist invitation</a>',
+    );
+  });
+  await new Promise((resolve) => invitePage.listen(0, "127.0.0.1", resolve));
+  await page.goto("http://127.0.0.1:" + invitePage.address().port);
+  await page.getByRole("link", { name: "Open Plot Twist invitation" }).click();
+}
+try {
+  a = await make(1440, 950);
+  b = await make(390, 844);
+  await Promise.all([a.goto(base), b.goto(base)]);
+  for (const [p, name] of [
+    [a, "desktop"],
+    [b, "mobile"],
+  ]) {
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForTimeout(650);
+    await shot(p, name);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await click(b, "Next award preview");
+  await b.locator(".ticket h3").getByText("The Plan Maker").waitFor();
+  await b.emulateMedia({ reducedMotion: "reduce" });
+  await click(b, "See a sample");
+  await b.locator(".story img").waitFor();
+  await b.keyboard.press("ArrowRight");
+  await b.locator('.story img[alt*="Hype"]').waitFor();
+  if (engine === "chromium") {
+    const frame = await b.locator(".story").boundingBox();
+    assert.ok(frame);
+    const input = await b.context().newCDPSession(b);
+    const y = frame.y + frame.height * 0.5;
+    for (const [type, ratio] of [
+      ["touchStart", 0.8],
+      ["touchMove", 0.5],
+      ["touchMove", 0.2],
+      ["touchEnd", 0],
+    ]) {
+      await input.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints:
+          type === "touchEnd" ? [] : [{ x: frame.x + frame.width * ratio, y }],
+      });
+    }
+    await b.locator('.story img[alt*="Memory Keeper"]').waitFor();
+    await input.detach();
+  } else {
+    await b.keyboard.press("ArrowRight");
+    await b.locator('.story img[alt*="Memory Keeper"]').waitFor();
+  }
+  await b.keyboard.press("Escape");
+  await b.getByRole("heading", { name: "How it works" }).waitFor();
+  await click(a, "Create a group");
+  await a.locator("input[name=name]").fill("Weekend crew");
+  await a.locator("input[name=nickname]").fill("River");
+  await click(a, "Create group");
+  await show(a, "Weekend crew");
+  const link = a.url();
+  cleanup = { id: new URL(link).hash.slice(3), context: a.context() };
+  if (engine === "chromium") {
+    await click(a, "Copy invite link");
+    assert.equal(await a.evaluate(() => navigator.clipboard.readText()), link);
+  }
+  await visitInvitation(b, link);
+  await b.locator("input[name=nickname]").fill("Sky");
+  await click(b, "Join group");
+  await show(b, "Sky (you)");
+  await a.reload();
+  await show(a, "Sky");
+  assert.equal(await b.getByLabel("Host settings").count(), 0);
+  await click(b, "Add a memory");
+  await b.locator("textarea").fill("Dancing in the rain");
+  await click(b, "Save memory");
+  await show(b, "Memory saved.");
+  for (const [p, friend] of [
+    [a, "Sky"],
+    [b, "River"],
+  ]) {
+    await click(p, "Vote on awards · 0/6");
+    if (p === b) {
+      await p.locator(".ballot-poster").waitFor();
+      await shot(b, "ballot");
+    }
+    await click(p, friend);
+    await show(p, "The Plan Maker");
+    await click(p, "Back");
+  }
+  await a.reload();
+  await show(a, "Weekend crew");
+  await click(a, "Close voting & reveal");
+  await click(a, "Reveal recap");
+  await a.locator(".story img").waitFor();
+  await shot(a, "story");
+  await b.reload();
+  await click(b, "Play recap");
+  await click(b, "Next");
+  await b.locator('.story img[alt*="Hype"]').waitFor();
+  await b.waitForTimeout(400);
+  await shot(b, "winner");
+  const pending = b.waitForEvent("download");
+  await click(b, "Save PNG");
+  const file = await pending;
+  const raw = await readFile(await file.path());
+  assert.equal(raw.readUInt32BE(16), 1080);
+  assert.equal(raw.readUInt32BE(20), 1920);
+  await click(b, "Next");
+  await click(b, "Next");
+  await b.locator('.story img[alt*="Dancing"]').waitFor();
+  await click(a, "Close recap");
+  await click(a, "Host settings");
+  await click(a, "Delete group");
+  await click(a, "Delete permanently");
+  await show(a, "Group deleted.");
+  cleanup = undefined;
+  assert.deepEqual(errors, []);
+  assert.deepEqual(policyReports, []);
+  console.log(
+    engine +
+      " " +
+      base +
+      " PASS · separate-site invitation, desktop + mobile, real invite, separate browser sessions, voting, memory, reveal, PNG, deletion",
+  );
+} catch (e) {
+  for (const p of [a, b])
+    if (p) console.error((await p.locator("body").innerText()).slice(-650));
+  throw e;
+} finally {
+  if (cleanup) {
+    const response = await cleanup.context.request
+      .post(base + "/api/group", {
+        headers: { origin: base },
+        data: { action: "delete", id: cleanup.id },
+      })
+      .catch(() => null);
+    console.log(
+      "Temporary group cleanup:",
+      response?.status() ?? "unavailable",
+    );
+  }
+  invitePage?.close();
+  await Promise.all(browser.contexts().map((ctx) => ctx.close()));
+  await browser.close();
+}

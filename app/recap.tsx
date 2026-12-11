@@ -1,0 +1,414 @@
+import { useEffect, useState, useMemo, useRef, useCallback } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Share2,
+  RotateCcw,
+  X,
+} from "lucide-react";
+import { awards, type Group } from "../lib/shared";
+
+type Story = {
+  tag: string;
+  title: string;
+  caption: string;
+  kind?: "award" | "memory" | "end";
+};
+const palette = [
+  ["#304ce9", "#fffdf4", "#ffe056"],
+  ["#ffdb50", "#191911", "#3448db"],
+  ["#f7b9d0", "#211e1c", "#ad2346"],
+  ["#23261f", "#f9ffe2", "#cafa82"],
+];
+let logoPromise: Promise<HTMLImageElement | null> | undefined;
+function cardLogo() {
+  return (logoPromise ??= new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = "/plot-twist-mark.svg";
+  }));
+}
+async function drawCard(story: Story, index: number) {
+  await Promise.all([
+    document.fonts.load('900 90px "DM Sans Variable"'),
+    document.fonts.load("700 64px Caveat"),
+  ]);
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const ctx = canvas.getContext("2d")!;
+  const [bg, fg, accent] = palette[index % palette.length];
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1920);
+  ctx.save();
+  ctx.fillStyle = accent;
+  ctx.globalAlpha = 0.23;
+  if (story.kind === "award") {
+    for (let i = 0; i < 10; i++) {
+      ctx.beginPath();
+      ctx.moveTo(540, 420);
+      const a = (i * Math.PI) / 5;
+      ctx.lineTo(540 + 820 * Math.cos(a), 420 + 820 * Math.sin(a));
+      ctx.lineTo(
+        540 + 820 * Math.cos(a + 0.095),
+        420 + 820 * Math.sin(a + 0.095),
+      );
+      ctx.fill();
+    }
+  } else if (story.kind === "memory") {
+    for (let x = 18; x < 1080; x += 44)
+      for (let y = 20; y < 1920; y += 44) {
+        ctx.beginPath();
+        ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+  } else {
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = accent;
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.ellipse(1080, 100, 160 + i * 41, 420 + i * 46, -0.6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = fg;
+  const font = (size: number) => {
+    ctx.font = "900 " + size + 'px "DM Sans Variable", sans-serif';
+  };
+  font(49);
+  const logo = await cardLogo();
+  if (logo) ctx.drawImage(logo, 382, 77, 67, 67);
+  ctx.fillText("Plot Twist", logo ? 574 : 540, 115);
+  ctx.strokeStyle = fg;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([12, 14]);
+  ctx.beginPath();
+  ctx.moveTo(85, 195);
+  ctx.lineTo(995, 195);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.save();
+  ctx.translate(540, 438);
+  ctx.rotate(-0.18);
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  for (let i = 0; i < 40; i++) {
+    const r = i % 2 ? 127 : 157;
+    ctx.lineTo(
+      r * Math.cos((i * Math.PI) / 20),
+      r * Math.sin((i * Math.PI) / 20),
+    );
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = bg;
+  ctx.lineWidth = 14;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  for (const x of [-37, 37]) {
+    ctx.moveTo(x, -43);
+    ctx.lineTo(x, -12);
+  }
+  ctx.moveTo(-64, 20);
+  ctx.bezierCurveTo(-34, 94, 38, 94, 64, 20);
+  ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = fg;
+  font(38);
+  ctx.fillText(story.tag.toUpperCase(), 540, 701, 935);
+  let size = story.title.length > 65 ? 88 : 162,
+    lines: string[] = [];
+  const segments = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  do {
+    font(size);
+    lines = [];
+    let current = "";
+    for (const word of story.title.split(/\s+/)) {
+      if (
+        ctx.measureText((current + " " + word).trim()).width > 910 &&
+        current
+      ) {
+        lines.push(current);
+        current = "";
+      }
+      if (current) current += " ";
+      for (const { segment } of segments.segment(word)) {
+        if (ctx.measureText(current + segment).width > 910 && current) {
+          lines.push(current);
+          current = "";
+        }
+        current += segment;
+      }
+    }
+    lines.push(current);
+    if (lines.length * size * 1.06 < 690) break;
+    size -= 3;
+  } while (size >= 28);
+  lines.forEach((l, i) =>
+    ctx.fillText(
+      l,
+      540,
+      1090 + (i - (lines.length - 1) / 2) * size * 1.06,
+      920,
+    ),
+  );
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 13;
+  ctx.beginPath();
+  ctx.moveTo(290, 1506);
+  ctx.quadraticCurveTo(540, 1454, 790, 1500);
+  ctx.stroke();
+  ctx.fillStyle = accent;
+  ctx.font = "700 70px Caveat, sans-serif";
+  ctx.fillText(story.caption, 540, 1630, 940);
+  ctx.fillStyle = fg;
+  font(34);
+  ctx.fillText("★     2 0 2 6     ★", 540, 1807);
+  return new Promise<File>((resolve, reject) =>
+    canvas.toBlob(
+      (b) =>
+        b
+          ? resolve(
+              new File([b], "Plot-Twist-2026-" + (index + 1) + ".png", {
+                type: "image/png",
+              }),
+            )
+          : reject(Error()),
+      "image/png",
+    ),
+  );
+}
+export function Recap({
+  group,
+  onExit,
+}: {
+  group?: Group;
+  onExit: () => void;
+}) {
+  const [index, setIndex] = useState(0),
+    [asset, setAsset] = useState<{ url: string; file: File; index: number }>(),
+    [error, setError] = useState("");
+  const cards = useMemo<Story[]>(() => {
+    const name = group?.name || "The Sunday Club";
+    return [
+      { tag: "Our year together", title: name, caption: "What a year we had!" },
+      ...(
+        group?.results || [
+          { index: 0, winners: ["Mira"] },
+          { index: 4, winners: ["Dev", "Ali"] },
+        ]
+      ).flatMap(({ index, winners }) =>
+        winners.map((w) => ({
+          kind: "award" as const,
+          tag: awards[index][0] + (winners.length > 1 ? " · Joint winner" : ""),
+          title: w,
+          caption: awards[index][1],
+        })),
+      ),
+      ...(
+        group?.memories || [
+          "The picnic that turned into a three-hour dance party in the rain.",
+        ]
+      ).map((memory) => ({
+        kind: "memory" as const,
+        tag: "Remember when…",
+        title: "“" + memory + "”",
+        caption: name,
+      })),
+      {
+        kind: "end" as const,
+        tag: "That’s a wrap",
+        title: "Same crew next year?",
+        caption: name,
+      },
+    ];
+  }, [group]);
+  useEffect(() => {
+    let active = true,
+      url = "";
+    setError("");
+    drawCard(cards[index], index)
+      .then((file) => {
+        if (active) {
+          url = URL.createObjectURL(file);
+          setAsset({ url, file, index });
+        }
+      })
+      .catch(() => {
+        if (active) setError("Unable to draw the card. Try reloading.");
+      });
+    return () => {
+      active = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [cards, index]);
+  const [direction, setDirection] = useState(1);
+  const reduced = useReducedMotion();
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const navigate = useCallback(
+    (delta: number) => {
+      setDirection(delta);
+      setIndex((i) =>
+        delta < 0 ? Math.max(0, i - 1) : (i + 1) % cards.length,
+      );
+    },
+    [cards.length],
+  );
+  const next = () => navigate(1);
+  useEffect(() => {
+    function key(event: KeyboardEvent) {
+      if (event.altKey || event.metaKey || event.ctrlKey || event.repeat)
+        return;
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        navigate(event.key === "ArrowRight" ? 1 : -1);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        onExit();
+      }
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [navigate, onExit]);
+  const save = () => {
+    if (!asset) return;
+    const a = document.createElement("a");
+    a.href = asset.url;
+    a.download = asset.file.name;
+    a.click();
+  };
+  async function share() {
+    if (!asset) return;
+    try {
+      if (navigator.canShare?.({ files: [asset.file] }))
+        await navigator.share({ files: [asset.file] });
+      else save();
+    } catch (e) {
+      if ((e as Error).name !== "AbortError")
+        setError("Sharing failed. Try saving the PNG.");
+    }
+  }
+  return (
+    <section className="viewer">
+      <div
+        aria-hidden="true"
+        className="theater-bg"
+        style={{ backgroundColor: palette[index % palette.length][0] }}
+      />
+      <div className="storytop">
+        <span>
+          {group ? "Your recap" : "Sample recap"} · {index + 1} / {cards.length}
+        </span>
+        <button className="icon" onClick={onExit} aria-label="Close recap">
+          <X />
+        </button>
+      </div>
+      <div className="progress">
+        {cards.map((_, i) => (
+          <i key={i} className={i <= index ? "filled" : ""} />
+        ))}
+      </div>
+      <div
+        className="story"
+        aria-live="polite"
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          touchStart.current = { x: t.clientX, y: t.clientY };
+        }}
+        onTouchCancel={() => {
+          touchStart.current = null;
+        }}
+        onTouchEnd={(e) => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          if (!start) return;
+          const t = e.changedTouches[0],
+            dx = t.clientX - start.x,
+            dy = t.clientY - start.y;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.7) {
+            e.preventDefault();
+            navigate(dx < 0 ? 1 : -1);
+          }
+        }}
+      >
+        <AnimatePresence mode="wait">
+          {asset?.index === index && (
+            <motion.img
+              key={index}
+              alt={[
+                cards[index].tag,
+                cards[index].title,
+                cards[index].caption,
+              ].join(" · ")}
+              src={asset.url}
+              initial={{
+                opacity: 0,
+                x: reduced ? 0 : direction * 35,
+                rotate: reduced ? 0 : direction * 3,
+                scale: reduced ? 1 : 0.97,
+              }}
+              animate={{ opacity: 1, x: 0, scale: 1, rotate: 0 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 320, damping: 30 }}
+            />
+          )}
+        </AnimatePresence>
+        <button
+          aria-label="Previous card"
+          disabled={!index}
+          onClick={() => navigate(-1)}
+        />
+        <button aria-label="Next card" onClick={next} />
+      </div>
+      <div className="storytools">
+        <button
+          className="icon"
+          aria-label="Previous"
+          disabled={!index}
+          onClick={() => navigate(-1)}
+        >
+          <ChevronLeft />
+        </button>
+        {!group || group.sharing ? (
+          <>
+            <button
+              className="small"
+              disabled={asset?.index !== index}
+              onClick={save}
+            >
+              <Download />
+              Save PNG
+            </button>
+            <button
+              className="small primary"
+              disabled={asset?.index !== index}
+              onClick={share}
+            >
+              <Share2 />
+              Share
+            </button>
+          </>
+        ) : (
+          <span>Card sharing is off</span>
+        )}
+        <button
+          className="icon"
+          aria-label={index === cards.length - 1 ? "Replay" : "Next"}
+          onClick={next}
+        >
+          {index === cards.length - 1 ? <RotateCcw /> : <ChevronRight />}
+        </button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {group?.sharing && (
+        <small>Ask your friends before posting their stories.</small>
+      )}
+    </section>
+  );
+}
