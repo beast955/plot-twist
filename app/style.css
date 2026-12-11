@@ -1438,3 +1438,292 @@ nav .outline {
     display: none;
   }
 }
+
+/* The award crawl and the poster share a single premiere frame. */
+.shell:not(.inside) header {
+  height: clamp(68px, 8vw, 88px);
+}
+.filmstrip {
+  margin: 0;
+  gap: 0;
+  min-height: 44px;
+  overflow: hidden;
+  border: 2px solid #271733;
+  border-radius: 16px 16px 0 0;
+  background: #ecff9a;
+}
+.strip-label,
+.strip-toggle {
+  align-self: stretch;
+  flex: none;
+  background: #f6ffcc;
+  color: #30203b;
+}
+.strip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-right: 2px solid;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+}
+.strip-toggle {
+  border-left: 2px solid;
+}
+.strip-toggle:hover,
+.strip-label:hover {
+  background: white;
+}
+.strip-loop span {
+  color: #33223c;
+  padding-block: 12px;
+}
+.strip-loop svg {
+  color: #613394;
+}
+.strip-track {
+  animation-duration: 54s;
+}
+.premiere {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(38px, 5vw, 76px) clamp(24px, 4.6vw, 68px);
+  background:
+    radial-gradient(ellipse at 95% 9%, #ff9daa44 0, transparent 38%),
+    radial-gradient(ellipse at 79% 83%, #a072fa77 0, transparent 46%),
+    linear-gradient(115deg, #181229 8%, #2c1946 55%, #57385f);
+  color: #fff8e8;
+  border: 2px solid #271733;
+  border-top: none;
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 7px 0 #33213c;
+  margin-bottom: clamp(30px, 4vw, 55px);
+}
+.premiere:before,
+.premiere:after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+.premiere:before {
+  inset: 0;
+  opacity: 0.32;
+  background-image: radial-gradient(#d4aaff90 0.85px, transparent 1.25px);
+  background-size: 6px 6px;
+  mask-image: linear-gradient(110deg, transparent 10%, black 85%);
+}
+.premiere:after {
+  width: 72%;
+  height: 115%;
+  right: -22%;
+  top: -15%;
+  border-radius: 50%;
+  border: 1px solid #d3a8ff66;
+  transform: rotate(-28deg);
+  box-shadow:
+    0 0 0 18px #2a154300,
+    0 0 0 19px #d3a8ff44,
+    0 0 0 39px #2a154300,
+    0 0 0 40px #d3a8ff33;
+}
+.premiere .intro {
+  min-width: 0;
+}
+.premiere .edition {
+  color: #dbcbff;
+}
+.premiere .edition span {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ecff9a;
+  box-shadow: 0 0 13px #dbfb8b77;
+}
+.premiere h1 {
+  font-size: clamp(4rem, 6.8vw, 6.5rem);
+}
+.premiere h1 em {
+  color: #d6adff;
+}
+.premiere .intro > p {
+  color: #e9dfee;
+  max-width: 405px;
+}
+.premiere .actions .primary {
+  color: #28162f;
+  background: #edff9c;
+  border-color: #21142b;
+  box-shadow: 0 4px 0 #9983c7;
+}
+.premiere .actions .primary:hover {
+  background: #f5ffbe;
+}
+.premiere .preview,
+.premiere .link {
+  color: #fff7e7;
+}
+.premiere .preview:hover,
+.premiere .link:hover {
+  color: #edff9c;
+}
+.premiere .hint {
+  color: #dacfe2;
+}
+.premiere .rays {
+  color: #f7c3ef;
+}
+.premiere .film-poster {
+  transform: rotate(4deg);
+}
+.premiere .film-year {
+  color: white;
+  background: #32204099;
+}
+.premiere .cinema-art {
+  width: min(79%, 405px);
+}
+.premiere .backprint {
+  box-shadow: 9px 13px 0 #160b2955;
+}
+.writers-room {
+  padding: 16px;
+  margin: 18px 0 8px;
+  border: 1px solid #d0b6ea;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #f2e8ff, #fff6ed);
+}
+.writers-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.writers-heading h3 {
+  margin: 0;
+}
+.writers-heading svg {
+  color: #723ca5;
+  width: 20px;
+}
+.writers-room p {
+  margin: 6px 0 12px;
+}
+.writers-room .small {
+  min-height: 42px;
+  background: #fffaf6;
+}
+.custom-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px 0 12px;
+}
+.award-chip {
+  border-radius: 14px;
+  border: 1px solid #b598da;
+  color: #513678;
+  background: white;
+  padding: 5px 10px;
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.award-picker {
+  display: grid;
+  gap: 5px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin: 10px 0 14px;
+}
+.award-picker select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #bfaecf;
+  border-radius: 12px;
+  background: #faf5ff;
+  color: #362046;
+  font: inherit;
+  padding: 0 11px;
+}
+.ballot-poster {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .premiere {
+    padding: 33px 18px 46px;
+  }
+  .premiere h1 {
+    font-size: clamp(3.6rem, 13.4vw, 5.5rem);
+  }
+  .premiere .cinema-art {
+    width: min(69%, 330px);
+    margin-top: 32px;
+  }
+  .premiere .intro > p {
+    font-size: 1rem;
+  }
+  .premiere .actions {
+    gap: 16px;
+    margin: 20px 0 8px;
+  }
+  .premiere .actions .primary {
+    min-height: 48px;
+    padding: 0 18px;
+  }
+  .strip-label {
+    padding: 0 10px;
+    font-size: 0.64rem;
+    gap: 5px;
+  }
+}
+@media (max-width: 370px) {
+  .premiere {
+    padding-inline: 12px;
+  }
+  .premiere .actions {
+    gap: 10px;
+  }
+}
+.story-meter {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--blue);
+  margin: 6px 0 13px;
+  display: block;
+}
+@media (max-width: 540px) {
+  .premiere .poster-play {
+    top: 10px;
+    right: 8px;
+    bottom: auto;
+  }
+}
+@media (max-width: 540px) {
+  .strip-label {
+    width: 40px;
+    justify-content: center;
+  }
+  .strip-label span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .premiere .actions {
+    flex-wrap: wrap;
+    column-gap: 13px;
+    row-gap: 4px;
+  }
+  .premiere .actions button {
+    white-space: nowrap;
+    font-size: 0.9rem;
+  }
+}

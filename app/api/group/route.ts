@@ -4,6 +4,9 @@ import { z } from "zod";
 import { store } from "../../../lib/store";
 import {
   awards,
+  groupAwards,
+  maxCustomAwards,
+  type AwardDeck,
   codePattern,
   type Group,
   type Member,
@@ -33,13 +36,15 @@ const command = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("join"), id, nickname }),
   z.strictObject({ action: z.literal("read"), id }),
   z.strictObject({
+    action: z.literal("addAward"),
+    id,
+    title: clean(40),
+    prompt: clean(90),
+  }),
+  z.strictObject({
     action: z.literal("vote"),
     id,
-    index: z
-      .number()
-      .int()
-      .min(0)
-      .max(awards.length - 1),
+    index: z.number().int().min(0),
     target: id,
   }),
   z.strictObject({
@@ -59,11 +64,12 @@ const command = z.discriminatedUnion("action", [
 type Room = Pick<
   Group,
   "id" | "name" | "closed" | "locked" | "sharing" | "results" | "memories"
-> & {
-  people: (Member & { key: string })[];
-  ballots: Record<string, Record<string, string>>;
-  notes: Record<string, string>;
-};
+> &
+  AwardDeck & {
+    people: (Member & { key: string })[];
+    ballots: Record<string, Record<string, string>>;
+    notes: Record<string, string>;
+  };
 function reply(data: unknown, status = 200) {
   return NextResponse.json(data, {
     status,
@@ -91,6 +97,8 @@ function view(r: Room, token: string, set = false) {
   const { id, name, closed, locked, sharing } = r;
   const data: Group = { id, name, closed, locked, sharing };
   if (me) {
+    data.awardDeck = [...groupAwards(r)];
+    data.customCount = r.customCount ?? 0;
     data.host = me === r.people[0];
     data.member = { id: me.id, name: me.name };
     data.members = r.people.map(({ name, id }) => ({ name, id }));
@@ -118,7 +126,7 @@ function view(r: Room, token: string, set = false) {
   return response;
 }
 function close(room: Room) {
-  room.results = awards.flatMap((_, index) => {
+  room.results = groupAwards(room).flatMap((_, index) => {
     const counts = new Map<string, number>();
     for (const votes of Object.values(room.ballots)) {
       const key = votes[index];
@@ -205,6 +213,7 @@ export async function POST(req: NextRequest) {
         closed: false,
         locked: false,
         people: [],
+        awardDeck: [...awards],
         ballots: {},
         notes: {},
       };
@@ -267,7 +276,22 @@ export async function POST(req: NextRequest) {
           room.locked = c.locked;
           room.sharing = c.sharing;
         }
+        if (c.action === "addAward") {
+          const deck = groupAwards(room);
+          if ((room.customCount ?? 0) >= maxCustomAwards)
+            return error("This group has filled its custom award slots.", 409);
+          if (
+            deck.some(
+              ([title]) => title.toLowerCase() === c.title.toLowerCase(),
+            )
+          )
+            return error("That award is already on the ballot.", 409);
+          room.awardDeck = [...deck, [c.title, c.prompt]];
+          room.customCount = (room.customCount ?? 0) + 1;
+        }
         if (c.action === "vote") {
+          if (c.index >= groupAwards(room).length)
+            return error("Choose an award on this ballot.");
           if (c.target === me.id || !room.people.some((p) => p.id === c.target))
             return error("Choose another group member.");
           const votes = (room.ballots[ballot(token)] ??= {});

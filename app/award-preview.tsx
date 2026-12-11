@@ -8,13 +8,18 @@ export function AwardPreview() {
   const change = (step: number) =>
     setIndex((i) => (i + awards.length + step) % awards.length);
   return (
-    <section className="lineup" aria-label="Preview the six group awards">
+    <section
+      className="lineup"
+      id="awards"
+      aria-label="Preview the group awards"
+    >
       <div className="lineup-copy">
         <h2>
           Meet the awards<span>.</span>
         </h2>
         <p>
-          Six ways to give your friends their flowers. Who comes to mind first?
+          Pick from twelve awards, or write one that only your group chat would
+          understand.
         </p>
         <div className="deck-controls">
           <button

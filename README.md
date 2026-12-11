@@ -8,7 +8,7 @@ Mobile-first group awards and memory recap built with Next.js App Router, TypeSc
 
 1. Choose **Create a group**, enter a group name and nickname, and decide whether members can export cards.
 2. Save the invite and send it to trusted friends. Use the same browser for the entire game. The host cookie is the only host credential. Clearing it or using a private window that closes will lose host access.
-3. Tap the settings icon to pause new joins once everyone is in. Each member can vote once per award, revise picks and add or remove one memory. Skips are fine.
+3. Tap the settings icon to pause new joins once everyone is in. Each member can use **Create an award** to add a title and voting question to the shared ballot. New groups start with twelve categories and can add up to thirty custom awards before the reveal. Tap a custom award in the room to vote directly on it. Each member can vote once per award, revise picks and add or remove one memory. Skips are fine.
 4. After at least two people vote, the host can close voting and reveal. This permanently freezes membership and submissions. Ties produce a card for each joint winner. Unvoted categories are skipped.
 5. Members reopen the original link in the same browser to replay. Swipe, tap either side, or use the left and right arrow keys to change cards. Escape returns to the group. **Save PNG** makes a 1080 × 1920 image. **Share** opens the system file share sheet where supported and downloads elsewhere. The host can permanently delete the group from settings.
 

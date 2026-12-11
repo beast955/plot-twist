@@ -53,7 +53,43 @@ export function Cover({
   const rotateY = useSpring(tiltY, { stiffness: 155, damping: 20 });
   return (
     <>
-      <section className="hero">
+      <div className="filmstrip">
+        <a
+          className="strip-label"
+          href="#awards"
+          onClick={(event) => {
+            event.preventDefault();
+            document
+              .getElementById("awards")
+              ?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+          }}
+        >
+          <Trophy size={16} /> <span>Award lineup</span>
+        </a>
+        <div className="strip-window" aria-hidden="true">
+          <div className={"strip-track" + (paused ? " still" : "")}>
+            {[0, 1].map((copy) => (
+              <div className="strip-loop" key={copy}>
+                {awards.map(([name]) => (
+                  <span key={name}>
+                    <Star size={15} fill="currentColor" />
+                    {name}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <button
+          className="strip-toggle"
+          aria-label={paused ? "Play moving awards" : "Pause moving awards"}
+          aria-pressed={paused}
+          onClick={() => setPaused((p) => !p)}
+        >
+          {paused ? <Play size={16} /> : <Pause size={16} />}
+        </button>
+      </div>
+      <section className="hero premiere">
         <div className="intro">
           <div className="edition">
             <span /> THE 2026 FRIEND GROUP RECAP
@@ -78,8 +114,8 @@ export function Cover({
             </em>
           </h1>
           <p>
-            Cast your friends in the awards, collect the inside jokes, and
-            premiere your year together.
+            Hand out awards, put your inside jokes on the ballot, and roll the
+            credits on your year together.
           </p>
           <div className="actions">
             <motion.button
@@ -180,30 +216,6 @@ export function Cover({
           </motion.div>
         </motion.div>
       </section>
-      <div className="filmstrip">
-        <div className="strip-window" aria-hidden="true">
-          <div className={"strip-track" + (paused ? " still" : "")}>
-            {[0, 1].map((copy) => (
-              <div className="strip-loop" key={copy}>
-                {awards.map(([name]) => (
-                  <span key={name}>
-                    <Star size={15} fill="currentColor" />
-                    {name}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-        <button
-          className="strip-toggle"
-          aria-label={paused ? "Play moving awards" : "Pause moving awards"}
-          aria-pressed={paused}
-          onClick={() => setPaused((p) => !p)}
-        >
-          {paused ? <Play size={16} /> : <Pause size={16} />}
-        </button>
-      </div>
       <AwardPreview />
       <section className="steps" id="how">
         <h2>How it works</h2>

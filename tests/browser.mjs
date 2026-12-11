@@ -88,6 +88,13 @@ try {
   ]) {
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(650);
+    const strip = await p.locator(".filmstrip").boundingBox();
+    assert.ok(
+      strip &&
+        strip.y >= 0 &&
+        strip.y + strip.height <= p.viewportSize().height,
+    );
+    assert.equal(await p.evaluate(() => scrollY), 0);
     await shot(p, name);
     assert.ok(
       await p.evaluate(
@@ -95,6 +102,14 @@ try {
       ),
     );
   }
+  await click(b, "Pause moving awards");
+  assert.equal(
+    await b
+      .locator(".strip-track")
+      .evaluate((el) => getComputedStyle(el).animationPlayState),
+    "paused",
+  );
+  await click(b, "Play moving awards");
   await click(b, "Next award preview");
   await b.locator(".ticket h3").getByText("The Plan Maker").waitFor();
   await b.emulateMedia({ reducedMotion: "reduce" });
@@ -149,11 +164,22 @@ try {
   await b.locator("textarea").fill("Dancing in the rain");
   await click(b, "Save memory");
   await show(b, "Memory saved.");
+  await click(b, "Create an award");
+  await b.getByLabel("Award name").fill("The Pancake MVP");
+  await b
+    .getByLabel("Voting question")
+    .fill("Who turns midnight into breakfast?");
+  await click(b, "Add to ballot");
+  await show(b, "Award added to the ballot.");
+  await a.reload();
+  await a
+    .getByRole("button", { name: "The Pancake MVP", exact: true })
+    .waitFor();
   for (const [p, friend] of [
     [a, "Sky"],
     [b, "River"],
   ]) {
-    await click(p, "Vote on awards · 0/6");
+    await click(p, "Vote on awards · 0/13");
     if (p === b) {
       await p.locator(".ballot-poster").waitFor();
       await shot(b, "ballot");
@@ -164,6 +190,10 @@ try {
   }
   await a.reload();
   await show(a, "Weekend crew");
+  await click(a, "The Pancake MVP");
+  await show(a, "Who turns midnight into breakfast?");
+  await click(a, "Sky");
+  await show(a, "Vote saved.");
   await click(a, "Close voting & reveal");
   await click(a, "Reveal recap");
   await a.locator(".story img").waitFor();
@@ -174,13 +204,15 @@ try {
   await b.locator('.story img[alt*="Hype"]').waitFor();
   await b.waitForTimeout(400);
   await shot(b, "winner");
+  await click(b, "Next");
+  await click(b, "Next");
+  await b.locator('.story img[alt*="The Pancake MVP"][alt*="Sky"]').waitFor();
   const pending = b.waitForEvent("download");
   await click(b, "Save PNG");
   const file = await pending;
   const raw = await readFile(await file.path());
   assert.equal(raw.readUInt32BE(16), 1080);
   assert.equal(raw.readUInt32BE(20), 1920);
-  await click(b, "Next");
   await click(b, "Next");
   await b.locator('.story img[alt*="Dancing"]').waitFor();
   await click(a, "Close recap");

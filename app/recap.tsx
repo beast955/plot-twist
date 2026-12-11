@@ -8,7 +8,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import { awards, type Group } from "../lib/shared";
+import { groupAwards, type Group } from "../lib/shared";
 
 type Story = {
   tag: string;
@@ -165,8 +165,26 @@ async function drawCard(story: Story, index: number) {
   ctx.quadraticCurveTo(540, 1454, 790, 1500);
   ctx.stroke();
   ctx.fillStyle = accent;
-  ctx.font = "700 70px Caveat, sans-serif";
-  ctx.fillText(story.caption, 540, 1630, 940);
+  ctx.font = "700 60px Caveat, sans-serif";
+  const captionLines: string[] = [];
+  let line = "";
+  for (const word of story.caption.split(/\s+/)) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > 920) {
+      captionLines.push(line);
+      line = word;
+    } else line = next;
+  }
+  captionLines.push(line);
+  const spacing = Math.min(62, 180 / captionLines.length);
+  captionLines.forEach((text, i) =>
+    ctx.fillText(
+      text,
+      540,
+      1640 + (i - (captionLines.length - 1) / 2) * spacing,
+      940,
+    ),
+  );
   ctx.fillStyle = fg;
   font(34);
   ctx.fillText("★     2 0 2 6     ★", 540, 1807);
@@ -195,6 +213,7 @@ export function Recap({
     [asset, setAsset] = useState<{ url: string; file: File; index: number }>(),
     [error, setError] = useState("");
   const cards = useMemo<Story[]>(() => {
+    const awards = groupAwards(group);
     const name = group?.name || "The Sunday Club";
     return [
       { tag: "Our year together", title: name, caption: "What a year we had!" },
@@ -309,11 +328,20 @@ export function Recap({
           <X />
         </button>
       </div>
-      <div className="progress">
-        {cards.map((_, i) => (
-          <i key={i} className={i <= index ? "filled" : ""} />
-        ))}
-      </div>
+      {cards.length > 24 ? (
+        <progress
+          className="story-meter"
+          aria-label="Recap progress"
+          max={cards.length}
+          value={index + 1}
+        />
+      ) : (
+        <div className="progress">
+          {cards.map((_, i) => (
+            <i key={i} className={i <= index ? "filled" : ""} />
+          ))}
+        </div>
+      )}
       <div
         className="story"
         aria-live="polite"

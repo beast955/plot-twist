@@ -14,6 +14,7 @@ import {
   Share2,
   Trophy,
   PenLine,
+  Sparkles,
   Settings2,
   Clapperboard,
   UsersRound,
@@ -21,7 +22,12 @@ import {
   Heart,
   Trash2,
 } from "lucide-react";
-import { awards, codePattern, type Group } from "../lib/shared";
+import {
+  groupAwards,
+  maxCustomAwards,
+  codePattern,
+  type Group,
+} from "../lib/shared";
 import { AwardStamp, artColors } from "./award-art";
 import { Cover } from "./cover";
 import { Recap } from "./recap";
@@ -34,6 +40,7 @@ type Screen =
   | "loading"
   | "group"
   | "settings"
+  | "award"
   | "memory"
   | "vote"
   | "sample"
@@ -240,6 +247,7 @@ export default function App() {
     }
   }
   const g = group!,
+    awards = groupAwards(g),
     members = g?.members || [],
     voted = Object.keys(g?.votes || {}).length;
   const invite = g ? location.origin + "/#g/" + g.id : "";
@@ -562,6 +570,43 @@ export default function App() {
                           <PenLine />
                           {g.memory ? "Edit your memory" : "Add a memory"}
                         </button>
+                        <div className="writers-room">
+                          <div className="writers-heading">
+                            <Sparkles aria-hidden="true" />
+                            <h3>Custom awards</h3>
+                          </div>
+                          {g.customCount ? (
+                            <div className="custom-picks">
+                              {awards
+                                .slice(-g.customCount)
+                                .map(([title], i) => (
+                                  <button
+                                    className="award-chip"
+                                    key={title}
+                                    disabled={members.length < 2}
+                                    onClick={() => {
+                                      setStep(
+                                        awards.length - g.customCount! + i,
+                                      );
+                                      go("vote");
+                                    }}
+                                  >
+                                    {title}
+                                  </button>
+                                ))}
+                            </div>
+                          ) : (
+                            <p>Got a category only your crew would get?</p>
+                          )}
+                          {(g.customCount ?? 0) < maxCustomAwards && (
+                            <button
+                              className="small outline"
+                              onClick={() => go("award")}
+                            >
+                              <PenLine size={16} /> Create an award
+                            </button>
+                          )}
+                        </div>
                         <div className="bottom">
                           <p>
                             {members.length === 1
@@ -593,19 +638,23 @@ export default function App() {
                     <div className="edition">
                       AWARD {step + 1} OF {awards.length}
                     </div>
-                    <div className="progress">
-                      {awards.map((_, i) => (
-                        <button
-                          key={i}
-                          aria-label={"Award " + (i + 1)}
-                          className={
-                            g.votes?.[i] ? "filled" : step === i ? "active" : ""
-                          }
-                          disabled={busy}
-                          onClick={() => setStep(i)}
-                        />
-                      ))}
-                    </div>
+                    <label className="award-picker">
+                      Jump to an award
+                      <select
+                        value={step}
+                        disabled={busy}
+                        onChange={(event) =>
+                          setStep(Number(event.target.value))
+                        }
+                      >
+                        {awards.map(([title], i) => (
+                          <option key={i} value={i}>
+                            {i + 1}. {title}
+                            {g.votes?.[i] ? " ✓" : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                     <motion.div
                       key={step}
                       initial={{ x: 16, rotate: 1.5, opacity: 0 }}
@@ -679,6 +728,52 @@ export default function App() {
                         {step === awards.length - 1 ? "Finish" : "Skip"}
                       </button>
                     </div>
+                  </>
+                )}
+                {screen === "award" && (
+                  <>
+                    <div className="edition">
+                      <Sparkles size={16} /> CUSTOM AWARD
+                    </div>
+                    <h2>Write an award</h2>
+                    <p>
+                      Think of something you love about your friends. Everyone
+                      in the group can vote on it.
+                    </p>
+                    <form
+                      onSubmit={form((d) =>
+                        mutate(
+                          "addAward",
+                          { title: d.get("title"), prompt: d.get("prompt") },
+                          "group",
+                          "Award added to the ballot.",
+                        ),
+                      )}
+                    >
+                      <label>
+                        Award name
+                        <input
+                          name="title"
+                          required
+                          maxLength={40}
+                          placeholder="The Midnight Pancake MVP"
+                        />
+                      </label>
+                      <label>
+                        Voting question
+                        <input
+                          name="prompt"
+                          required
+                          maxLength={90}
+                          placeholder="Who turns a late-night craving into a feast?"
+                        />
+                      </label>
+                      <small>
+                        Keep it kind. Once added, the award stays on this
+                        group’s ballot.
+                      </small>
+                      {submit("Add to ballot")}
+                    </form>
                   </>
                 )}
                 {screen === "memory" && (

@@ -65,7 +65,25 @@ test("private group lifecycle, concurrent updates, host permissions and erasure"
     await act("settings", a.cookie, { locked: true, sharing: false });
     await act("join", "", { nickname: "Nobody" }, 403);
     await act("vote", b.cookie, { index: 0, target: b.body.member.id }, 400);
-    await act("vote", b.cookie, { index: 7, target: a.body.member.id }, 400);
+    await act("vote", b.cookie, { index: 12, target: a.body.member.id }, 400);
+    const category = {
+      title: "The Pancake MVP",
+      prompt: "Who makes breakfast legendary?",
+    };
+    assert.equal(a.body.awardDeck.length, 12);
+    await act("addAward", "", category, 403);
+    await act("addAward", c.cookie, { ...category, title: " " }, 400);
+    const added = (await act("addAward", b.cookie, category)).body;
+    assert.equal(added.customCount, 1);
+    assert.deepEqual(added.awardDeck[12], [category.title, category.prompt]);
+    assert.equal((await act("read", "")).body.awardDeck, undefined);
+    await act(
+      "addAward",
+      c.cookie,
+      { ...category, title: category.title.toUpperCase() },
+      409,
+    );
+    await act("vote", b.cookie, { index: 12, target: c.body.member.id });
     await act("memory", c.cookie, { text: "A".repeat(181) }, 400);
     await act("vote", a.cookie, { index: 0, target: c.body.member.id });
     await Promise.all([
@@ -82,10 +100,15 @@ test("private group lifecycle, concurrent updates, host permissions and erasure"
     assert.equal(before.results, undefined);
     const result = (await act("reveal", a.cookie)).body;
     assert.equal(result.closed, true);
+    await act("addAward", c.cookie, category, 409);
+    assert.equal(
+      result.awardDeck[result.results.at(-1).index][0],
+      category.title,
+    );
     assert.equal(result.sharing, false);
     assert.deepEqual(
       result.results.map((r) => [...r.winners].sort()),
-      [["Beta", "Host"], ["Beta"]],
+      [["Beta", "Host"], ["Beta"], ["Gamma"]],
     );
     assert.deepEqual(result.memories, ["The train ride!"]);
     assert.deepEqual(
