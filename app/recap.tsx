@@ -17,10 +17,10 @@ type Story = {
   kind?: "award" | "memory" | "end";
 };
 const palette = [
-  ["#205856", "#fffdf4", "#ffe056"],
-  ["#ffdb50", "#191911", "#275b55"],
-  ["#f7b9d0", "#211e1c", "#ad2346"],
-  ["#23261f", "#f9ffe2", "#cafa82"],
+  ["#205856", "#fffdf4", "#f0ce8c"],
+  ["#edcf97", "#191911", "#275b55"],
+  ["#d0e1d0", "#211e1c", "#326551"],
+  ["#23261f", "#f9f4e7", "#8fd0bf"],
 ];
 let logoPromise: Promise<HTMLImageElement | null> | undefined;
 function cardLogo() {

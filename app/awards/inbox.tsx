@@ -1,4 +1,5 @@
 "use client";
+import { RecapPrint } from "../recap-print";
 import { ThemeLamp } from "../theme-lamp";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import { motion, MotionConfig } from "motion/react";
@@ -166,7 +167,7 @@ export function AwardInboxPage() {
       <main className="shell inside inbox-shell">
         <header>
           <a className="brand" href="/">
-            <img src="/icon.svg" alt="" />
+            <img src="/plot-twist-mark.svg?v=2" alt="" />
             Plot Twist
           </a>
           <a href="/" className="link">
@@ -174,263 +175,272 @@ export function AwardInboxPage() {
           </a>
           <ThemeLamp />
         </header>
-        <section className="panel award-inbox">
-          <div className="award-envelope" aria-hidden="true">
-            <div className="award-slip">
-              <Trophy size={35} />
+        <div className="editorial-spread">
+          <RecapPrint
+            art="award"
+            title="For your eyes only."
+            caption="Personal awards"
+          />
+          <section className="panel award-inbox">
+            <div className="award-envelope" aria-hidden="true">
+              <div className="award-slip">
+                <Trophy size={35} />
+              </div>
+              <span className="envelope-flap" />
+              <Star size={20} />
             </div>
-            <span className="envelope-flap" />
-            <Star size={20} />
-          </div>
-          {!view && (
-            <>
-              <h1>{error ? "Can’t open this link" : "Opening your awards…"}</h1>
-              {error && (
-                <button
-                  className="outline"
-                  onClick={() => setAttempt((i) => i + 1)}
-                >
-                  Try again
-                </button>
-              )}
-            </>
-          )}
-          {view?.mode === "create" && (
-            <>
-              <h1>
-                What award would your friends <em>give you?</em>
-              </h1>
-              <p>
-                Drop your link in the chat. Friends send you an anonymous award
-                in a word or a sentence. Only you can open the cards.
-              </p>
-              <form onSubmit={submit}>
-                <label>
-                  Your nickname
-                  <input
-                    name="name"
-                    maxLength={24}
-                    required
-                    placeholder="What your friends call you"
-                    autoComplete="nickname"
-                  />
-                </label>
-                <button className="primary wide" disabled={busy}>
-                  Make my link <ArrowUpRight />
-                </button>
-              </form>
-              <small>
-                Come back in this browser to open your inbox. Your cookies are
-                your key.
-              </small>
-            </>
-          )}
-          {view?.mode === "send" && (
-            <>
-              <h1>
-                What award would you give <em>{view.inbox.name}?</em>
-              </h1>
-              {view.inbox.accepting ? (
-                <>
-                  <p>
-                    One word or a sentence. Only {view.inbox.name} receives it.
-                    They can choose to share the card.
-                  </p>
-                  <form onSubmit={submit}>
-                    <PalettePicker
-                      kind="friend"
-                      value={text}
-                      disabled={busy}
-                      onPick={(line) => {
-                        setText(line);
-                        requestId.current = "";
-                      }}
+            {!view && (
+              <>
+                <h1>
+                  {error ? "Can’t open this link" : "Opening your awards…"}
+                </h1>
+                {error && (
+                  <button
+                    className="outline"
+                    onClick={() => setAttempt((i) => i + 1)}
+                  >
+                    Try again
+                  </button>
+                )}
+              </>
+            )}
+            {view?.mode === "create" && (
+              <>
+                <h1>
+                  What award would your friends <em>give you?</em>
+                </h1>
+                <p>
+                  Drop your link in the chat. Friends send you an anonymous
+                  award in a word or a sentence. Only you can open the cards.
+                </p>
+                <form onSubmit={submit}>
+                  <label>
+                    Your nickname
+                    <input
+                      name="name"
+                      maxLength={24}
+                      required
+                      placeholder="What your friends call you"
+                      autoComplete="nickname"
                     />
-                    {text && (
-                      <p className="picked-line" role="status">
-                        {text}
-                      </p>
-                    )}
-                    <details className="custom-line">
-                      <summary>Write your own or use a song</summary>
-                      <LineDice
+                  </label>
+                  <button className="primary wide" disabled={busy}>
+                    Make my link <ArrowUpRight />
+                  </button>
+                </form>
+                <small>
+                  Come back in this browser to open your inbox. Your cookies are
+                  your key.
+                </small>
+              </>
+            )}
+            {view?.mode === "send" && (
+              <>
+                <h1>
+                  What award would you give <em>{view.inbox.name}?</em>
+                </h1>
+                {view.inbox.accepting ? (
+                  <>
+                    <p>
+                      One word or a sentence. Only {view.inbox.name} receives
+                      it. They can choose to share the card.
+                    </p>
+                    <form onSubmit={submit}>
+                      <PalettePicker
                         kind="friend"
                         value={text}
                         disabled={busy}
-                        onChange={(line) => {
+                        onPick={(line) => {
                           setText(line);
                           requestId.current = "";
                         }}
                       />
-                      <label>
-                        Your anonymous award
-                        <textarea
+                      {text && (
+                        <p className="picked-line" role="status">
+                          {text}
+                        </p>
+                      )}
+                      <details className="custom-line">
+                        <summary>Write your own or use a song</summary>
+                        <LineDice
+                          kind="friend"
                           value={text}
-                          onChange={(e) => {
-                            setText(e.target.value);
+                          disabled={busy}
+                          onChange={(line) => {
+                            setText(line);
                             requestId.current = "";
                           }}
-                          maxLength={160}
-                          placeholder="For always texting “home safe?”"
                         />
-                      </label>
-                      <small>
-                        Keep it kind. Leave your name off for a surprise.
-                      </small>
-                    </details>
-                    <button
-                      className="primary wide"
-                      disabled={busy || !text.trim()}
-                    >
-                      <Mail />
-                      Send award
-                    </button>
-                  </form>
-                </>
-              ) : (
-                <p>This inbox is paused.</p>
-              )}
-            </>
-          )}
-          {view?.mode === "sent" && (
-            <>
-              <h1>
-                Sealed and <em>delivered.</em>
-              </h1>
-              <p>Your award is waiting in {view.name}’s private inbox.</p>
-              <a className="primary inbox-cta" href="/awards">
-                Get my own link <ArrowUpRight />
-              </a>
-            </>
-          )}
-          {view?.mode === "owner" && (
-            <>
-              <h1>
-                {view.inbox.name}’s <em>award inbox.</em>
-              </h1>
-              <p>Ask your friends, “What award would you give me?”</p>
-              <div className="inbox-actions">
-                <button className="primary" onClick={() => invite(true)}>
-                  <Share2 />
-                  Share my link
-                </button>
-                <button className="outline" onClick={() => invite(false)}>
-                  <Copy />
-                  Copy link
-                </button>
-              </div>
-              <div className="inbox-heading">
-                <h2>Your cards · {view.cards.length}</h2>
-                <button
-                  aria-label="Refresh inbox"
-                  className="icon"
-                  disabled={busy}
-                  onClick={() =>
-                    act(
-                      { action: "open", id: view.inbox.id },
-                      "Inbox refreshed.",
-                    )
-                  }
-                >
-                  <RefreshCw />
-                </button>
-              </div>
-              {view.cards.length === 0 ? (
-                <p className="empty-inbox">
-                  Your first award will appear here. Share your link, then
-                  refresh to check for cards.
-                </p>
-              ) : (
-                <ul className="inbox-cards">
-                  {view.cards.map((item, i) => (
-                    <motion.li
-                      key={item.id}
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                    >
+                        <label>
+                          Your anonymous award
+                          <textarea
+                            value={text}
+                            onChange={(e) => {
+                              setText(e.target.value);
+                              requestId.current = "";
+                            }}
+                            maxLength={160}
+                            placeholder="For always texting “home safe?”"
+                          />
+                        </label>
+                        <small>
+                          Keep it kind. Leave your name off for a surprise.
+                        </small>
+                      </details>
                       <button
-                        className="open-award"
-                        onClick={() => setCard(item)}
+                        className="primary wide"
+                        disabled={busy || !text.trim()}
                       >
-                        <Star size={17} />
-                        <span>{item.text}</span>
-                        <ArrowUpRight size={15} />
+                        <Mail />
+                        Send award
                       </button>
+                    </form>
+                  </>
+                ) : (
+                  <p>This inbox is paused.</p>
+                )}
+              </>
+            )}
+            {view?.mode === "sent" && (
+              <>
+                <h1>
+                  Sealed and <em>delivered.</em>
+                </h1>
+                <p>Your award is waiting in {view.name}’s private inbox.</p>
+                <a className="primary inbox-cta" href="/awards">
+                  Get my own link <ArrowUpRight />
+                </a>
+              </>
+            )}
+            {view?.mode === "owner" && (
+              <>
+                <h1>
+                  {view.inbox.name}’s <em>award inbox.</em>
+                </h1>
+                <p>Ask your friends, “What award would you give me?”</p>
+                <div className="inbox-actions">
+                  <button className="primary" onClick={() => invite(true)}>
+                    <Share2 />
+                    Share my link
+                  </button>
+                  <button className="outline" onClick={() => invite(false)}>
+                    <Copy />
+                    Copy link
+                  </button>
+                </div>
+                <div className="inbox-heading">
+                  <h2>Your cards · {view.cards.length}</h2>
+                  <button
+                    aria-label="Refresh inbox"
+                    className="icon"
+                    disabled={busy}
+                    onClick={() =>
+                      act(
+                        { action: "open", id: view.inbox.id },
+                        "Inbox refreshed.",
+                      )
+                    }
+                  >
+                    <RefreshCw />
+                  </button>
+                </div>
+                {view.cards.length === 0 ? (
+                  <p className="empty-inbox">
+                    Your first award will appear here. Share your link, then
+                    refresh to check for cards.
+                  </p>
+                ) : (
+                  <ul className="inbox-cards">
+                    {view.cards.map((item, i) => (
+                      <motion.li
+                        key={item.id}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                      >
+                        <button
+                          className="open-award"
+                          onClick={() => setCard(item)}
+                        >
+                          <Star size={17} />
+                          <span>{item.text}</span>
+                          <ArrowUpRight size={15} />
+                        </button>
+                        <button
+                          className="icon"
+                          aria-label={"Discard award " + (i + 1)}
+                          disabled={busy}
+                          onClick={() =>
+                            act(
+                              {
+                                action: "discard",
+                                id: view.inbox.id,
+                                card: item.id,
+                              },
+                              "Card discarded.",
+                            )
+                          }
+                        >
+                          <Trash2 />
+                        </button>
+                      </motion.li>
+                    ))}
+                  </ul>
+                )}
+                <details>
+                  <summary>Inbox settings</summary>
+                  <p>
+                    Only this browser can read your cards. The person writing a
+                    card can still give themselves away in the wording.
+                  </p>
+                  <button
+                    className="small outline"
+                    disabled={busy}
+                    onClick={() =>
+                      act({
+                        action: "accepting",
+                        id: view.inbox.id,
+                        value: !view.inbox.accepting,
+                      })
+                    }
+                  >
+                    {view.inbox.accepting ? <Pause /> : <Play />}
+                    {view.inbox.accepting
+                      ? "Pause incoming awards"
+                      : "Reopen inbox"}
+                  </button>
+                  {confirmDelete ? (
+                    <div className="inbox-actions">
                       <button
-                        className="icon"
-                        aria-label={"Discard award " + (i + 1)}
+                        className="danger plain"
                         disabled={busy}
                         onClick={() =>
-                          act(
-                            {
-                              action: "discard",
-                              id: view.inbox.id,
-                              card: item.id,
-                            },
-                            "Card discarded.",
-                          )
+                          act({ action: "delete", id: view.inbox.id })
                         }
                       >
-                        <Trash2 />
+                        Permanently delete inbox
                       </button>
-                    </motion.li>
-                  ))}
-                </ul>
-              )}
-              <details>
-                <summary>Inbox settings</summary>
-                <p>
-                  Only this browser can read your cards. The person writing a
-                  card can still give themselves away in the wording.
-                </p>
-                <button
-                  className="small outline"
-                  disabled={busy}
-                  onClick={() =>
-                    act({
-                      action: "accepting",
-                      id: view.inbox.id,
-                      value: !view.inbox.accepting,
-                    })
-                  }
-                >
-                  {view.inbox.accepting ? <Pause /> : <Play />}
-                  {view.inbox.accepting
-                    ? "Pause incoming awards"
-                    : "Reopen inbox"}
-                </button>
-                {confirmDelete ? (
-                  <div className="inbox-actions">
+                      <button
+                        className="plain"
+                        onClick={() => setConfirmDelete(false)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
                     <button
                       className="danger plain"
-                      disabled={busy}
-                      onClick={() =>
-                        act({ action: "delete", id: view.inbox.id })
-                      }
+                      onClick={() => setConfirmDelete(true)}
                     >
-                      Permanently delete inbox
+                      Delete inbox
                     </button>
-                    <button
-                      className="plain"
-                      onClick={() => setConfirmDelete(false)}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    className="danger plain"
-                    onClick={() => setConfirmDelete(true)}
-                  >
-                    Delete inbox
-                  </button>
-                )}
-              </details>
-            </>
-          )}
-          {notice && <p role="status">{notice}</p>}
-          {error && <p role="alert">{error}</p>}
-        </section>
+                  )}
+                </details>
+              </>
+            )}
+            {notice && <p role="status">{notice}</p>}
+            {error && <p role="alert">{error}</p>}
+          </section>
+        </div>
       </main>
     </MotionConfig>
   );

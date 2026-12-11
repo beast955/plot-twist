@@ -1,7 +1,5 @@
 # Cover artwork
 
-The locally served cover is [public/friends.jpg](public/friends.jpg). It was generated with the built-in image tool and encoded as JPEG. The people are illustrative. The sample story is fictional. The stickers, wordmark treatment and card graphics are drawn in SVG, CSS or Canvas. Fonts are bundled locally through Fontsource.
+The cover uses a locally served edition of an Unsplash photograph of friends overlooking the water. The group name is typeset by the app as the host writes it. [Source photograph](https://images.unsplash.com/photo-1529156069898-49953e39b3ac) · [Unsplash license](https://unsplash.com/license)
 
-## Image prompt
-
-One cinematic square candid analog 35mm photograph for the cover of a friendship yearbook. Editorial snapshot of five diverse stylish friends in their mid-20s on a beach at dusk, tightly huddled arms around each other, looking at each other and laughing with wide genuine smiles, captured at close range with a slightly tilted wide angle compact point-and-shoot camera, direct flash illuminating their warm faces, hair blowing, some motion blur, deep saturated indigo-blue twilight sky with a beautiful vivid apricot-pink sunset horizon and dark sea in background. Mixed men and women, curly dark hair guy on the left laughing with teeth in off-white tee, woman wearing tiny oval sunglasses on head in cobalt tank top laughing, tall guy in back center with wavy hair and navy shirt throwing one arm up in the air, dark-skinned woman with curly hair wearing sunny yellow top, South Asian guy in dark short sleeve open shirt smiling on right edge. Overlapping spontaneous poses. Tight waist up, faces clearly visible, friends filling the frame, sky in upper third. Nostalgic, grainy, real imperfect consumer film, joyous. Edge-to-edge photograph ONLY. No typography, no frame, no border, no polaroid, no graphics.
+The lamp and clapperboard are original interface drawings. Fonts are bundled locally through Fontsource.

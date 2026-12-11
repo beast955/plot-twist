@@ -24,7 +24,7 @@ export function ThemeProvider({
     const next = theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
     document.cookie =
-      "pt_theme=" + next + "; Path=/; Max-Age=31536000; SameSite=Lax";
+      "pt_print_theme=" + next + "; Path=/; Max-Age=31536000; SameSite=Lax";
     setTheme(next);
   }
   return (
@@ -74,14 +74,14 @@ export function ThemeLamp() {
         pulled.current = false;
       }}
     >
-      <svg viewBox="0 0 56 86" fill="none" aria-hidden="true">
+      <svg viewBox="0 -44 56 130" fill="none" aria-hidden="true">
         <g
           className="lamp-swing"
           stroke="currentColor"
           strokeWidth="2.4"
           strokeLinejoin="round"
         >
-          <path d="M26 -4V18" />
+          <path d="M26 -45V18" />
           <path d="M21 20v-4h10v4" fill="#f7c373" />
           <path className="bulb" d="M20 39h13v6a6.5 6.5 0 0 1-13 0z" />
           <path d="M7 37c4-2 6-8 9-13q3-5 10-5t11 5l8 13z" fill="#f38963" />

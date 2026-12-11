@@ -22,7 +22,7 @@ export default async function Layout({
 }) {
   await connection();
   const theme =
-    (await cookies()).get("pt_theme")?.value === "dark" ? "dark" : "light";
+    (await cookies()).get("pt_print_theme")?.value === "dark" ? "dark" : "light";
   return (
     <html lang="en" data-theme={theme}>
       <body>

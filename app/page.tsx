@@ -1,4 +1,5 @@
 "use client";
+import { RecapPrint } from "./recap-print";
 import { ThemeLamp } from "./theme-lamp";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
@@ -83,6 +84,7 @@ export default function App() {
     [notice, setNotice] = useState(""),
     [step, setStep] = useState(0);
   const [musicFirst, setMusicFirst] = useState(false);
+  const [coverName, setCoverName] = useState("");
   const [starter, setStarter] = useState("");
   const serial = useRef(0);
   const reduced = useReducedMotion();
@@ -314,7 +316,7 @@ export default function App() {
         {!story && (
           <header>
             <button className="brand" onClick={home}>
-              <img src="/icon.svg" alt="" />
+              <img src="/plot-twist-mark.svg?v=2" alt="" />
               Plot Twist
             </button>
             {screen === "home" ? (
@@ -369,670 +371,699 @@ export default function App() {
             ) : story ? (
               <Recap group={screen === "recap" ? g : undefined} onExit={back} />
             ) : (
-              <section className={"panel panel-" + screen}>
-                {showBack && (
-                  <button className="small plain back" onClick={back}>
-                    <ChevronLeft />
-                    Back
-                  </button>
-                )}
-                {screen === "loading" && <p>Opening your group…</p>}
-                {screen === "missing" && (
-                  <>
-                    <h2>Can’t open this group</h2>
-                    <button
-                      className="outline"
-                      onClick={() => open(getCode(location.hash))}
-                    >
-                      Try again
+              <div className="editorial-spread">
+                <RecapPrint
+                  art={
+                    screen === "vote" || screen === "award"
+                      ? "award"
+                      : screen === "memory"
+                        ? "dice"
+                        : "photo"
+                  }
+                  title={
+                    screen === "create"
+                      ? coverName.trim() || "Your crew."
+                      : g?.name || "Your crew."
+                  }
+                  caption={
+                    screen === "create" ? "Your cover preview" : "Group recap"
+                  }
+                />
+                <section className={"panel panel-" + screen}>
+                  {showBack && (
+                    <button className="small plain back" onClick={back}>
+                      <ChevronLeft />
+                      Back
                     </button>
-                  </>
-                )}
-                {screen === "create" && (
-                  <>
-                    <div className="edition">2026 RECAP</div>
-                    <h2>Start a group</h2>
-                    <p>
-                      Give your crew a name and we’ll make a private invite
-                      link.
-                    </p>
-                    <form
-                      onSubmit={form((d) =>
-                        mutate("create", {
-                          name: d.get("name"),
-                          nickname: d.get("nickname"),
-                          sharing: d.has("sharing"),
-                        }),
-                      )}
-                    >
-                      <label>
-                        Group name
-                        <input
-                          name="name"
-                          required
-                          maxLength={40}
-                          placeholder="The Sunday Club"
-                        />
-                      </label>
-                      {nickname}
-                      {sharing}
-                      <small>
-                        Keep this browser’s cookies. They give you host access,
-                        and there’s no account recovery.
-                      </small>
-                      {submit("Create group")}
-                    </form>
-                  </>
-                )}
-                {screen === "invite" && (
-                  <>
-                    <h2>Join a group</h2>
-                    <form
-                      onSubmit={form((d) =>
-                        open(getCode(String(d.get("code")))),
-                      )}
-                    >
-                      <label>
-                        Invite link or code
-                        <input
-                          required
-                          name="code"
-                          autoCapitalize="none"
-                          autoCorrect="off"
-                          placeholder="Paste your invite here"
-                        />
-                      </label>
-                      {submit("Continue")}
-                    </form>
-                  </>
-                )}
-                {screen === "join" && (
-                  <>
-                    <div className="edition">YOU’RE INVITED</div>
-                    <h2>{g.name}</h2>
-                    {g.locked ? (
+                  )}
+                  {screen === "loading" && <p>Opening your group…</p>}
+                  {screen === "missing" && (
+                    <>
+                      <h2>Can’t open this group</h2>
+                      <button
+                        className="outline"
+                        onClick={() => open(getCode(location.hash))}
+                      >
+                        Try again
+                      </button>
+                    </>
+                  )}
+                  {screen === "create" && (
+                    <>
+                      <h2>
+                        Start a <em>group.</em>
+                      </h2>
                       <p>
-                        {g.closed
-                          ? "This recap is for existing members."
-                          : "The host has paused new invites."}{" "}
-                        If you already joined, use your original browser.
+                        Give your crew a name and we’ll make a private invite
+                        link.
                       </p>
-                    ) : (
                       <form
                         onSubmit={form((d) =>
-                          mutate(
-                            "join",
-                            {
-                              nickname: d.get("nickname"),
-                              ...(starter && { starter }),
-                            },
-                            "group",
-                            starter ? "Your line is in the recap." : "",
-                          ),
+                          mutate("create", {
+                            name: d.get("name"),
+                            nickname: d.get("nickname"),
+                            sharing: d.has("sharing"),
+                          }),
                         )}
                       >
-                        <PalettePicker
-                          kind="group"
-                          value={starter}
-                          onPick={setStarter}
-                          disabled={busy}
-                        />
-                        {starter && (
-                          <p className="picked-line">
-                            Your pick · {starter}{" "}
-                            <button
-                              type="button"
-                              className="link"
-                              onClick={() => setStarter("")}
-                            >
-                              Clear
-                            </button>
-                          </p>
-                        )}
-                        {nickname}
-                        <small>
-                          Your nickname is visible to members. Votes stay
-                          private. Use this browser to return.
-                        </small>
-                        {submit(starter ? "Join & save my pick" : "Join group")}
-                      </form>
-                    )}
-                  </>
-                )}
-                {screen === "group" && (
-                  <>
-                    <div className="roomTop">
-                      <span className="edition">
-                        {g.closed ? "2026 RECAP" : "2026 · GROUP ROOM"}
-                      </span>
-                      {g.host && (
-                        <button
-                          className="icon"
-                          aria-label="Host settings"
-                          onClick={() => go("settings")}
-                        >
-                          <Settings2 />
-                        </button>
-                      )}
-                    </div>
-                    <h2>{g.name}</h2>
-                    <p>
-                      Signed in as <strong>{g.member?.name}</strong>
-                      {g.host ? " · Host" : ""}
-                    </p>
-                    {g.closed ? (
-                      <>
-                        <div className="banner">
-                          <Clapperboard /> Your recap is ready!
-                        </div>
-                        <button
-                          className="primary wide"
-                          onClick={() => go("recap")}
-                        >
-                          Play recap
-                        </button>
-                        <small>
-                          Only members can view the recap. Card sharing is{" "}
-                          {g.sharing ? "on" : "off"}.
-                        </small>
-                      </>
-                    ) : (
-                      <>
-                        {!g.locked ? (
-                          <div className="invite">
-                            <div>
-                              <b>Invite your friends</b>
-                              <small>Anyone with the link can join.</small>
-                            </div>
-                            <button
-                              className="icon"
-                              aria-label="Copy invite link"
-                              onClick={() => copy()}
-                            >
-                              <Copy />
-                            </button>
-                            <button
-                              className="icon"
-                              aria-label="Share invite link"
-                              onClick={() => copy(true)}
-                            >
-                              <Share2 />
-                            </button>
-                          </div>
-                        ) : (
-                          <small>New invites are paused.</small>
-                        )}
-                        {!g.memory && (
-                          <GroupLineForm
-                            key={g.id}
-                            compact
-                            busy={busy}
-                            initial=""
-                            onSave={(text) =>
-                              mutate(
-                                "memory",
-                                { text },
-                                "group",
-                                "Your line is in the recap.",
-                              )
-                            }
+                        <label>
+                          Group name
+                          <input
+                            name="name"
+                            required
+                            maxLength={40}
+                            value={coverName}
+                            onChange={(e) => setCoverName(e.target.value)}
+                            placeholder="The Sunday Club"
                           />
+                        </label>
+                        {nickname}
+                        {sharing}
+                        <small>
+                          Keep this browser’s cookies. They give you host
+                          access, and there’s no account recovery.
+                        </small>
+                        {submit("Create group")}
+                      </form>
+                    </>
+                  )}
+                  {screen === "invite" && (
+                    <>
+                      <h2>Join a group</h2>
+                      <form
+                        onSubmit={form((d) =>
+                          open(getCode(String(d.get("code")))),
                         )}
-                        {voted === 0 &&
-                          members.length > 1 &&
-                          members.length <= 6 && (
-                            <div className="quick-pick">
-                              <h3>Quick vote · {awards[0][0]}</h3>
-                              <p>{awards[0][1]}</p>
-                              <div className="quick-names">
-                                {members
-                                  .filter((m) => m.id !== g.member?.id)
-                                  .map((m) => (
+                      >
+                        <label>
+                          Invite link or code
+                          <input
+                            required
+                            name="code"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            placeholder="Paste your invite here"
+                          />
+                        </label>
+                        {submit("Continue")}
+                      </form>
+                    </>
+                  )}
+                  {screen === "join" && (
+                    <>
+                      <div className="edition">YOU’RE INVITED</div>
+                      <h2>{g.name}</h2>
+                      {g.locked ? (
+                        <p>
+                          {g.closed
+                            ? "This recap is for existing members."
+                            : "The host has paused new invites."}{" "}
+                          If you already joined, use your original browser.
+                        </p>
+                      ) : (
+                        <form
+                          onSubmit={form((d) =>
+                            mutate(
+                              "join",
+                              {
+                                nickname: d.get("nickname"),
+                                ...(starter && { starter }),
+                              },
+                              "group",
+                              starter ? "Your line is in the recap." : "",
+                            ),
+                          )}
+                        >
+                          <PalettePicker
+                            kind="group"
+                            value={starter}
+                            onPick={setStarter}
+                            disabled={busy}
+                          />
+                          {starter && (
+                            <p className="picked-line">
+                              Your pick · {starter}{" "}
+                              <button
+                                type="button"
+                                className="link"
+                                onClick={() => setStarter("")}
+                              >
+                                Clear
+                              </button>
+                            </p>
+                          )}
+                          {nickname}
+                          <small>
+                            Your nickname is visible to members. Votes stay
+                            private. Use this browser to return.
+                          </small>
+                          {submit(
+                            starter ? "Join & save my pick" : "Join group",
+                          )}
+                        </form>
+                      )}
+                    </>
+                  )}
+                  {screen === "group" && (
+                    <>
+                      <div className="roomTop">
+                        <span className="edition">
+                          {g.closed ? "2026 RECAP" : "2026 · GROUP ROOM"}
+                        </span>
+                        {g.host && (
+                          <button
+                            className="icon"
+                            aria-label="Host settings"
+                            onClick={() => go("settings")}
+                          >
+                            <Settings2 />
+                          </button>
+                        )}
+                      </div>
+                      <h2>{g.name}</h2>
+                      <p>
+                        Signed in as <strong>{g.member?.name}</strong>
+                        {g.host ? " · Host" : ""}
+                      </p>
+                      {g.closed ? (
+                        <>
+                          <div className="banner">
+                            <Clapperboard /> Your recap is ready!
+                          </div>
+                          <button
+                            className="primary wide"
+                            onClick={() => go("recap")}
+                          >
+                            Play recap
+                          </button>
+                          <small>
+                            Only members can view the recap. Card sharing is{" "}
+                            {g.sharing ? "on" : "off"}.
+                          </small>
+                        </>
+                      ) : (
+                        <>
+                          {!g.locked ? (
+                            <div className="invite">
+                              <div>
+                                <b>Invite your friends</b>
+                                <small>Anyone with the link can join.</small>
+                              </div>
+                              <button
+                                className="icon"
+                                aria-label="Copy invite link"
+                                onClick={() => copy()}
+                              >
+                                <Copy />
+                              </button>
+                              <button
+                                className="icon"
+                                aria-label="Share invite link"
+                                onClick={() => copy(true)}
+                              >
+                                <Share2 />
+                              </button>
+                            </div>
+                          ) : (
+                            <small>New invites are paused.</small>
+                          )}
+                          {!g.memory && (
+                            <GroupLineForm
+                              key={g.id}
+                              compact
+                              busy={busy}
+                              initial=""
+                              onSave={(text) =>
+                                mutate(
+                                  "memory",
+                                  { text },
+                                  "group",
+                                  "Your line is in the recap.",
+                                )
+                              }
+                            />
+                          )}
+                          {voted === 0 &&
+                            members.length > 1 &&
+                            members.length <= 6 && (
+                              <div className="quick-pick">
+                                <h3>Quick vote · {awards[0][0]}</h3>
+                                <p>{awards[0][1]}</p>
+                                <div className="quick-names">
+                                  {members
+                                    .filter((m) => m.id !== g.member?.id)
+                                    .map((m) => (
+                                      <button
+                                        className="small outline"
+                                        key={m.id}
+                                        disabled={busy}
+                                        onClick={() =>
+                                          mutate(
+                                            "vote",
+                                            { index: 0, target: m.id },
+                                            "group",
+                                            "Vote saved. You can stop here.",
+                                          )
+                                        }
+                                      >
+                                        {m.name}
+                                      </button>
+                                    ))}
+                                </div>
+                              </div>
+                            )}
+                          <h3>
+                            <UsersRound size={18} /> Members · {members.length}
+                            /30
+                          </h3>
+                          <div className="chips">
+                            {members.map((m) => (
+                              <motion.span
+                                key={m.id}
+                                initial={{ scale: 0.88, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                              >
+                                {m.name}
+                                {m.id === g.member?.id ? " (you)" : ""}
+                              </motion.span>
+                            ))}
+                          </div>
+                          <button
+                            className="primary wide"
+                            disabled={members.length < 2}
+                            onClick={() => {
+                              setStep(
+                                voted === awards.length
+                                  ? 0
+                                  : awards.findIndex((_, i) => !g.votes?.[i]),
+                              );
+                              go("vote");
+                            }}
+                          >
+                            <Trophy />
+                            {voted === awards.length
+                              ? "Review votes"
+                              : voted
+                                ? "Continue voting"
+                                : "Vote on awards"}{" "}
+                            · {voted}/{awards.length}
+                          </button>
+                          <button
+                            className="outline wide"
+                            onClick={() => {
+                              setMusicFirst(false);
+                              go("memory");
+                            }}
+                          >
+                            <PenLine />
+                            {g.memory ? "Edit your memory" : "Add a memory"}
+                          </button>
+                          <div className="writers-room">
+                            <div className="writers-heading">
+                              <Sparkles aria-hidden="true" />
+                              <h3>Custom awards</h3>
+                            </div>
+                            {g.customCount ? (
+                              <div className="custom-picks">
+                                {awards
+                                  .slice(-g.customCount)
+                                  .map(([title], i) => (
                                     <button
-                                      className="small outline"
-                                      key={m.id}
-                                      disabled={busy}
-                                      onClick={() =>
-                                        mutate(
-                                          "vote",
-                                          { index: 0, target: m.id },
-                                          "group",
-                                          "Vote saved. You can stop here.",
-                                        )
-                                      }
+                                      className="award-chip"
+                                      key={title}
+                                      disabled={members.length < 2}
+                                      onClick={() => {
+                                        setStep(
+                                          awards.length - g.customCount! + i,
+                                        );
+                                        go("vote");
+                                      }}
                                     >
-                                      {m.name}
+                                      {title}
                                     </button>
                                   ))}
                               </div>
-                            </div>
-                          )}
-                        <h3>
-                          <UsersRound size={18} /> Members · {members.length}/30
-                        </h3>
-                        <div className="chips">
-                          {members.map((m) => (
-                            <motion.span
-                              key={m.id}
-                              initial={{ scale: 0.88, opacity: 0 }}
-                              animate={{ scale: 1, opacity: 1 }}
-                            >
-                              {m.name}
-                              {m.id === g.member?.id ? " (you)" : ""}
-                            </motion.span>
-                          ))}
-                        </div>
-                        <button
-                          className="primary wide"
-                          disabled={members.length < 2}
-                          onClick={() => {
-                            setStep(
-                              voted === awards.length
-                                ? 0
-                                : awards.findIndex((_, i) => !g.votes?.[i]),
-                            );
-                            go("vote");
-                          }}
-                        >
-                          <Trophy />
-                          {voted === awards.length
-                            ? "Review votes"
-                            : voted
-                              ? "Continue voting"
-                              : "Vote on awards"}{" "}
-                          · {voted}/{awards.length}
-                        </button>
-                        <button
-                          className="outline wide"
-                          onClick={() => {
-                            setMusicFirst(false);
-                            go("memory");
-                          }}
-                        >
-                          <PenLine />
-                          {g.memory ? "Edit your memory" : "Add a memory"}
-                        </button>
-                        <div className="writers-room">
-                          <div className="writers-heading">
-                            <Sparkles aria-hidden="true" />
-                            <h3>Custom awards</h3>
+                            ) : (
+                              <p>Got a category only your crew would get?</p>
+                            )}
+                            {(g.customCount ?? 0) < maxCustomAwards && (
+                              <button
+                                className="small outline"
+                                onClick={() => go("award")}
+                              >
+                                <PenLine size={16} /> Create an award
+                              </button>
+                            )}
                           </div>
-                          {g.customCount ? (
-                            <div className="custom-picks">
-                              {awards
-                                .slice(-g.customCount)
-                                .map(([title], i) => (
-                                  <button
-                                    className="award-chip"
-                                    key={title}
-                                    disabled={members.length < 2}
-                                    onClick={() => {
-                                      setStep(
-                                        awards.length - g.customCount! + i,
-                                      );
-                                      go("vote");
-                                    }}
-                                  >
-                                    {title}
-                                  </button>
-                                ))}
-                            </div>
-                          ) : (
-                            <p>Got a category only your crew would get?</p>
-                          )}
-                          {(g.customCount ?? 0) < maxCustomAwards && (
-                            <button
-                              className="small outline"
-                              onClick={() => go("award")}
-                            >
-                              <PenLine size={16} /> Create an award
-                            </button>
-                          )}
-                        </div>
-                        <div className="bottom">
-                          <p>
-                            {members.length === 1
-                              ? "Invite a friend to start voting."
-                              : g.entries +
-                                " of " +
-                                members.length +
-                                " have voted. " +
-                                (g.host
-                                  ? "Two voters unlock the reveal."
-                                  : "The host will reveal your recap.")}
-                          </p>
-                          {g.host && (
-                            <button
-                              className="link"
-                              disabled={(g.entries || 0) < 2}
-                              onClick={() => go("reveal")}
-                            >
-                              Close voting & reveal
-                            </button>
-                          )}
-                        </div>
-                      </>
-                    )}
-                  </>
-                )}
-                {screen === "group" && g.member && (
-                  <GroupMusic
-                    key={g.id}
-                    members={members}
-                    me={members.find((m) => m.id === g.member?.id) ?? g.member}
-                    busy={busy}
-                    onMusicMemory={
-                      g.closed
-                        ? undefined
-                        : () => {
-                            setMusicFirst(true);
-                            go("memory");
-                          }
-                    }
-                    onSave={(service, url) =>
-                      mutate(
-                        "musicProfile",
-                        { service, url },
-                        "group",
-                        url
-                          ? "Music profile shared with your group."
-                          : "Music profile removed.",
-                      )
-                    }
-                  />
-                )}
-                {screen === "vote" && (
-                  <>
-                    <div className="edition">
-                      AWARD {step + 1} OF {awards.length}
-                    </div>
-                    <label className="award-picker">
-                      Jump to an award
-                      <select
-                        value={step}
-                        disabled={busy}
-                        onChange={(event) =>
-                          setStep(Number(event.target.value))
-                        }
-                      >
-                        {awards.map(([title], i) => (
-                          <option key={i} value={i}>
-                            {i + 1}. {title}
-                            {g.votes?.[i] ? " ✓" : ""}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <motion.div
-                      key={step}
-                      initial={{ x: 16, rotate: 1.5, opacity: 0 }}
-                      animate={{ x: 0, rotate: 0, opacity: 1 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 320,
-                        damping: 28,
-                      }}
-                    >
-                      <div className="ballot-poster" style={artColors(step)}>
-                        <AwardStamp index={step} />
-                        <h2>{awards[step][0]}</h2>
-                        <p>{awards[step][1]}</p>
-                      </div>
-                      {members
-                        .filter((m) => m.id !== g.member?.id)
-                        .map((m) => (
-                          <motion.button
-                            key={m.id}
-                            whileTap={{ scale: 0.97 }}
-                            whileHover={{ x: 3 }}
-                            aria-pressed={g.votes?.[step] === m.id}
-                            className={
-                              "candidate " +
-                              (g.votes?.[step] === m.id ? "chosen" : "")
-                            }
-                            disabled={busy}
-                            onClick={() =>
-                              mutate(
-                                "vote",
-                                { index: step, target: m.id },
-                                step === awards.length - 1 ? "group" : "vote",
-                                step === awards.length - 1 ? "Vote saved." : "",
-                              )
-                            }
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="avatar"
-                              style={artColors(members.indexOf(m))}
-                            >
-                              {Array.from(m.name)[0]}
-                            </span>
-                            <span>{m.name}</span>
-                            {g.votes?.[step] === m.id && <Check />}
-                          </motion.button>
-                        ))}
-                    </motion.div>
-                    <small>
-                      Tap to save. Only you see your choices. You can change
-                      them until the reveal.
-                    </small>
-                    <div className="rowNav">
-                      <button
-                        className="link"
-                        disabled={!step || busy}
-                        onClick={() => setStep(step - 1)}
-                      >
-                        Previous
-                      </button>
-                      <button
-                        className="link"
-                        disabled={busy}
-                        onClick={() =>
-                          step === awards.length - 1
-                            ? go("group")
-                            : setStep(step + 1)
-                        }
-                      >
-                        {step === awards.length - 1 ? "Finish" : "Skip"}
-                      </button>
-                    </div>
-                  </>
-                )}
-                {screen === "award" && (
-                  <>
-                    <div className="edition">
-                      <Sparkles size={16} /> CUSTOM AWARD
-                    </div>
-                    <h2>Write an award</h2>
-                    <p>
-                      Think of something you love about your friends. Everyone
-                      in the group can vote on it.
-                    </p>
-                    <form
-                      onSubmit={form((d) =>
-                        mutate(
-                          "addAward",
-                          { title: d.get("title"), prompt: d.get("prompt") },
-                          "group",
-                          "Award added to the ballot.",
-                        ),
+                          <div className="bottom">
+                            <p>
+                              {members.length === 1
+                                ? "Invite a friend to start voting."
+                                : g.entries +
+                                  " of " +
+                                  members.length +
+                                  " have voted. " +
+                                  (g.host
+                                    ? "Two voters unlock the reveal."
+                                    : "The host will reveal your recap.")}
+                            </p>
+                            {g.host && (
+                              <button
+                                className="link"
+                                disabled={(g.entries || 0) < 2}
+                                onClick={() => go("reveal")}
+                              >
+                                Close voting & reveal
+                              </button>
+                            )}
+                          </div>
+                        </>
                       )}
-                    >
-                      <label>
-                        Award name
-                        <input
-                          name="title"
-                          required
-                          maxLength={40}
-                          placeholder="The Midnight Pancake MVP"
-                        />
-                      </label>
-                      <label>
-                        Voting question
-                        <input
-                          name="prompt"
-                          required
-                          maxLength={90}
-                          placeholder="Who turns a late-night craving into a feast?"
-                        />
-                      </label>
-                      <small>
-                        Keep it kind. Once added, the award stays on this
-                        group’s ballot.
-                      </small>
-                      {submit("Add to ballot")}
-                    </form>
-                  </>
-                )}
-                {screen === "memory" && (
-                  <>
-                    <h2>Remember when…</h2>
-                    <p>
-                      Pick one story everyone will smile about. Leave out
-                      anything private.
-                    </p>
-                    <GroupLineForm
+                    </>
+                  )}
+                  {screen === "group" && g.member && (
+                    <GroupMusic
                       key={g.id}
-                      initial={g.memory || ""}
-                      musicFirst={musicFirst}
+                      members={members}
+                      me={
+                        members.find((m) => m.id === g.member?.id) ?? g.member
+                      }
                       busy={busy}
-                      onSave={(text) =>
-                        mutate("memory", { text }, "group", "Memory saved.")
+                      onMusicMemory={
+                        g.closed
+                          ? undefined
+                          : () => {
+                              setMusicFirst(true);
+                              go("memory");
+                            }
+                      }
+                      onSave={(service, url) =>
+                        mutate(
+                          "musicProfile",
+                          { service, url },
+                          "group",
+                          url
+                            ? "Music profile shared with your group."
+                            : "Music profile removed.",
+                        )
                       }
                     />
-                    {g.memory && (
-                      <button
-                        className="danger plain"
-                        disabled={busy}
-                        onClick={() =>
-                          mutate(
-                            "memory",
-                            { text: "" },
-                            "group",
-                            "Memory removed.",
-                          )
-                        }
+                  )}
+                  {screen === "vote" && (
+                    <>
+                      <div className="edition">
+                        AWARD {step + 1} OF {awards.length}
+                      </div>
+                      <label className="award-picker">
+                        Jump to an award
+                        <select
+                          value={step}
+                          disabled={busy}
+                          onChange={(event) =>
+                            setStep(Number(event.target.value))
+                          }
+                        >
+                          {awards.map(([title], i) => (
+                            <option key={i} value={i}>
+                              {i + 1}. {title}
+                              {g.votes?.[i] ? " ✓" : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <motion.div
+                        key={step}
+                        initial={{ x: 16, rotate: 1.5, opacity: 0 }}
+                        animate={{ x: 0, rotate: 0, opacity: 1 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 320,
+                          damping: 28,
+                        }}
                       >
-                        Remove memory
-                      </button>
-                    )}
-                  </>
-                )}
-                {screen === "settings" && g.host && (
-                  <>
-                    <h2>Host settings</h2>
-                    {!g.closed && (
+                        <div className="ballot-poster" style={artColors(step)}>
+                          <AwardStamp index={step} />
+                          <h2>{awards[step][0]}</h2>
+                          <p>{awards[step][1]}</p>
+                        </div>
+                        {members
+                          .filter((m) => m.id !== g.member?.id)
+                          .map((m) => (
+                            <motion.button
+                              key={m.id}
+                              whileTap={{ scale: 0.97 }}
+                              whileHover={{ x: 3 }}
+                              aria-pressed={g.votes?.[step] === m.id}
+                              className={
+                                "candidate " +
+                                (g.votes?.[step] === m.id ? "chosen" : "")
+                              }
+                              disabled={busy}
+                              onClick={() =>
+                                mutate(
+                                  "vote",
+                                  { index: step, target: m.id },
+                                  step === awards.length - 1 ? "group" : "vote",
+                                  step === awards.length - 1
+                                    ? "Vote saved."
+                                    : "",
+                                )
+                              }
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="avatar"
+                                style={artColors(members.indexOf(m))}
+                              >
+                                {Array.from(m.name)[0]}
+                              </span>
+                              <span>{m.name}</span>
+                              {g.votes?.[step] === m.id && <Check />}
+                            </motion.button>
+                          ))}
+                      </motion.div>
+                      <small>
+                        Tap to save. Only you see your choices. You can change
+                        them until the reveal.
+                      </small>
+                      <div className="rowNav">
+                        <button
+                          className="link"
+                          disabled={!step || busy}
+                          onClick={() => setStep(step - 1)}
+                        >
+                          Previous
+                        </button>
+                        <button
+                          className="link"
+                          disabled={busy}
+                          onClick={() =>
+                            step === awards.length - 1
+                              ? go("group")
+                              : setStep(step + 1)
+                          }
+                        >
+                          {step === awards.length - 1 ? "Finish" : "Skip"}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                  {screen === "award" && (
+                    <>
+                      <div className="edition">
+                        <Sparkles size={16} /> CUSTOM AWARD
+                      </div>
+                      <h2>Write an award</h2>
+                      <p>
+                        Think of something you love about your friends. Everyone
+                        in the group can vote on it.
+                      </p>
                       <form
                         onSubmit={form((d) =>
                           mutate(
-                            "settings",
-                            {
-                              locked: d.has("locked"),
-                              sharing: d.has("sharing"),
-                            },
+                            "addAward",
+                            { title: d.get("title"), prompt: d.get("prompt") },
                             "group",
-                            "Settings saved.",
+                            "Award added to the ballot.",
                           ),
                         )}
                       >
-                        <label className="switch">
+                        <label>
+                          Award name
                           <input
-                            type="checkbox"
-                            name="locked"
-                            defaultChecked={g.locked}
+                            name="title"
+                            required
+                            maxLength={40}
+                            placeholder="The Midnight Pancake MVP"
                           />
-                          Pause new joins
                         </label>
-                        {sharing}
+                        <label>
+                          Voting question
+                          <input
+                            name="prompt"
+                            required
+                            maxLength={90}
+                            placeholder="Who turns a late-night craving into a feast?"
+                          />
+                        </label>
                         <small>
-                          Sharing controls the save and share buttons. Members
-                          can still take screenshots.
+                          Keep it kind. Once added, the award stays on this
+                          group’s ballot.
                         </small>
-                        {submit("Save settings")}
+                        {submit("Add to ballot")}
                       </form>
-                    )}
-                    <button
-                      className="plain danger"
-                      onClick={() => go("delete")}
-                    >
-                      <Trash2 />
-                      Delete group
-                    </button>
-                  </>
-                )}
-                {screen === "delete" && (
-                  <>
-                    <h2>Delete this group?</h2>
-                    <p>
-                      Everyone will lose access. All saved votes, memories and
-                      results will be permanently removed.
+                    </>
+                  )}
+                  {screen === "memory" && (
+                    <>
+                      <h2>Remember when…</h2>
+                      <p>
+                        Pick one story everyone will smile about. Leave out
+                        anything private.
+                      </p>
+                      <GroupLineForm
+                        key={g.id}
+                        initial={g.memory || ""}
+                        musicFirst={musicFirst}
+                        busy={busy}
+                        onSave={(text) =>
+                          mutate("memory", { text }, "group", "Memory saved.")
+                        }
+                      />
+                      {g.memory && (
+                        <button
+                          className="danger plain"
+                          disabled={busy}
+                          onClick={() =>
+                            mutate(
+                              "memory",
+                              { text: "" },
+                              "group",
+                              "Memory removed.",
+                            )
+                          }
+                        >
+                          Remove memory
+                        </button>
+                      )}
+                    </>
+                  )}
+                  {screen === "settings" && g.host && (
+                    <>
+                      <h2>Host settings</h2>
+                      {!g.closed && (
+                        <form
+                          onSubmit={form((d) =>
+                            mutate(
+                              "settings",
+                              {
+                                locked: d.has("locked"),
+                                sharing: d.has("sharing"),
+                              },
+                              "group",
+                              "Settings saved.",
+                            ),
+                          )}
+                        >
+                          <label className="switch">
+                            <input
+                              type="checkbox"
+                              name="locked"
+                              defaultChecked={g.locked}
+                            />
+                            Pause new joins
+                          </label>
+                          {sharing}
+                          <small>
+                            Sharing controls the save and share buttons. Members
+                            can still take screenshots.
+                          </small>
+                          {submit("Save settings")}
+                        </form>
+                      )}
+                      <button
+                        className="plain danger"
+                        onClick={() => go("delete")}
+                      >
+                        <Trash2 />
+                        Delete group
+                      </button>
+                    </>
+                  )}
+                  {screen === "delete" && (
+                    <>
+                      <h2>Delete this group?</h2>
+                      <p>
+                        Everyone will lose access. All saved votes, memories and
+                        results will be permanently removed.
+                      </p>
+                      <button
+                        className="primary wide dangerBg"
+                        disabled={busy}
+                        onClick={() => mutate("delete")}
+                      >
+                        Delete permanently
+                      </button>
+                    </>
+                  )}
+                  {screen === "reveal" && (
+                    <>
+                      <h2>Ready to reveal?</h2>
+                      <p>
+                        {g.entries} of {members.length} members have voted. This
+                        closes invites, votes and memories for good. Members
+                        will see the winners and unsigned memories. Saving cards
+                        is {g.sharing ? "on" : "off"}.
+                      </p>
+                      <button
+                        className="primary wide"
+                        disabled={busy}
+                        onClick={() => mutate("reveal", {}, "recap")}
+                      >
+                        <Clapperboard />
+                        Reveal recap
+                      </button>
+                    </>
+                  )}
+                  {screen === "privacy" && (
+                    <>
+                      <h2>Privacy</h2>
+                      <h3>Personal awards</h3>
+                      <p>
+                        Anyone with your personal award link can see your
+                        nickname and send a card. Only your recipient browser
+                        can read, share or discard it. Cards contain the award
+                        text without a sender name. You can pause or delete your
+                        inbox in its settings.
+                      </p>
+                      <p>
+                        Anyone with an invite can see the group name and join
+                        until the host locks it. Members see nicknames, winners
+                        and unsigned memories. In small groups friends may guess
+                        who voted or wrote a memory.
+                      </p>
+                      <p>
+                        Your session lives in a cookie for up to 180 days. We
+                        remember your last invite on this browser. Clearing
+                        cookies loses access, including host controls.
+                      </p>
+                      <p>
+                        Individual ballots are discarded at reveal. Group data
+                        stays until the host deletes it. Share only with
+                        permission. Short-lived network address hashes help
+                        limit abuse.
+                      </p>
+                    </>
+                  )}
+                  {error && <p role="alert">{error}</p>}
+                  {notice && (
+                    <p role="status">
+                      <Heart size={16} />
+                      {notice}
                     </p>
-                    <button
-                      className="primary wide dangerBg"
-                      disabled={busy}
-                      onClick={() => mutate("delete")}
-                    >
-                      Delete permanently
-                    </button>
-                  </>
-                )}
-                {screen === "reveal" && (
-                  <>
-                    <h2>Ready to reveal?</h2>
-                    <p>
-                      {g.entries} of {members.length} members have voted. This
-                      closes invites, votes and memories for good. Members will
-                      see the winners and unsigned memories. Saving cards is{" "}
-                      {g.sharing ? "on" : "off"}.
-                    </p>
-                    <button
-                      className="primary wide"
-                      disabled={busy}
-                      onClick={() => mutate("reveal", {}, "recap")}
-                    >
-                      <Clapperboard />
-                      Reveal recap
-                    </button>
-                  </>
-                )}
-                {screen === "privacy" && (
-                  <>
-                    <h2>Privacy</h2>
-                    <h3>Personal awards</h3>
-                    <p>
-                      Anyone with your personal award link can see your nickname
-                      and send a card. Only your recipient browser can read,
-                      share or discard it. Cards contain the award text without
-                      a sender name. You can pause or delete your inbox in its
-                      settings.
-                    </p>
-                    <p>
-                      Anyone with an invite can see the group name and join
-                      until the host locks it. Members see nicknames, winners
-                      and unsigned memories. In small groups friends may guess
-                      who voted or wrote a memory.
-                    </p>
-                    <p>
-                      Your session lives in a cookie for up to 180 days. We
-                      remember your last invite on this browser. Clearing
-                      cookies loses access, including host controls.
-                    </p>
-                    <p>
-                      Individual ballots are discarded at reveal. Group data
-                      stays until the host deletes it. Share only with
-                      permission. Short-lived network address hashes help limit
-                      abuse.
-                    </p>
-                  </>
-                )}
-                {error && <p role="alert">{error}</p>}
-                {notice && (
-                  <p role="status">
-                    <Heart size={16} />
-                    {notice}
-                  </p>
-                )}
-              </section>
+                  )}
+                </section>
+              </div>
             )}
           </motion.div>
         </AnimatePresence>

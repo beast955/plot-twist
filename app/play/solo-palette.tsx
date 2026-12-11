@@ -1,4 +1,5 @@
 "use client";
+import { RecapPrint } from "../recap-print";
 import { ThemeLamp } from "../theme-lamp";
 import { useState } from "react";
 import { Share2 } from "lucide-react";
@@ -22,7 +23,7 @@ export function SoloPalette() {
     <main className="shell inside">
       <header>
         <a className="brand" href="/">
-          <img src="/icon.svg" alt="" />
+          <img src="/plot-twist-mark.svg?v=2" alt="" />
           Plot Twist
         </a>
         <a className="link" href="/awards">
@@ -30,46 +31,53 @@ export function SoloPalette() {
         </a>
         <ThemeLamp />
       </header>
-      <section className="panel quick-line solo-palette">
-        <h1>
-          Your group chat, in <em>one line.</em>
-        </h1>
-        <PalettePicker
-          kind="group"
-          value={line}
-          onPick={(s) => {
-            setLine(s);
-            setCopied(false);
-          }}
+      <div className="editorial-spread">
+        <RecapPrint
+          art="dice"
+          title="One for the chat."
+          caption="Memory picks"
         />
-        {!!line && (
-          <p className="picked-line" role="status">
-            {line}
-          </p>
-        )}
-        <button
-          className="primary wide"
-          disabled={!line.trim()}
-          onClick={share}
-        >
-          <Share2 />
-          {copied ? "Copied!" : "Share my line"}
-        </button>
-        <details className="custom-line">
-          <summary>Write your own</summary>
-          <label>
-            Your line
-            <textarea
-              maxLength={180}
-              value={line}
-              onChange={(e) => {
-                setLine(e.target.value);
-                setCopied(false);
-              }}
-            />
-          </label>
-        </details>
-      </section>
+        <section className="panel quick-line solo-palette">
+          <h1>
+            Your group chat, in <em>one line.</em>
+          </h1>
+          <PalettePicker
+            kind="group"
+            value={line}
+            onPick={(s) => {
+              setLine(s);
+              setCopied(false);
+            }}
+          />
+          {!!line && (
+            <p className="picked-line" role="status">
+              {line}
+            </p>
+          )}
+          <button
+            className="primary wide"
+            disabled={!line.trim()}
+            onClick={share}
+          >
+            <Share2 />
+            {copied ? "Copied!" : "Share my line"}
+          </button>
+          <details className="custom-line">
+            <summary>Write your own</summary>
+            <label>
+              Your line
+              <textarea
+                maxLength={180}
+                value={line}
+                onChange={(e) => {
+                  setLine(e.target.value);
+                  setCopied(false);
+                }}
+              />
+            </label>
+          </details>
+        </section>
+      </div>
     </main>
   );
 }

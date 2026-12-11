@@ -177,6 +177,8 @@ try {
   await b.getByRole("heading", { name: "How it works" }).waitFor();
   await click(a, "Create a group");
   await a.locator("input[name=name]").fill("Weekend crew");
+  assert.equal(await a.locator(".print-title strong").innerText(), "Weekend crew");
+  await shot(a, "create-print");
   await a.locator("input[name=nickname]").fill("River");
   await click(a, "Create group");
   await show(a, "Weekend crew");
