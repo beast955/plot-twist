@@ -520,8 +520,11 @@ export default function App() {
                         >
                           {nickname}
                           <label>
-                            Your memory (optional)
+                            <span id="join-memory-label">
+                              Your memory (optional)
+                            </span>
                             <textarea
+                              aria-labelledby="join-memory-label"
                               name="starter"
                               value={starter}
                               onChange={(event) =>
