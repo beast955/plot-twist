@@ -116,6 +116,7 @@ try {
   assert.equal(await b.locator("html").getAttribute("data-theme"), "dark");
   await shot(b, "mobile-night");
   await b.getByRole("link", { name: "Try the palette" }).click();
+  await b.locator(".solo-palette").waitFor();
   await b.getByRole("button", { name: "Switch to light theme", disabled: false }).focus();
   await b.keyboard.press("Enter");
   await b.getByRole("button", { name: "Switch to dark theme" }).waitFor();
@@ -220,9 +221,12 @@ try {
   b = await visitInvitation(b, link);
   await b.locator("input[name=nickname]").fill("Sky");
   await click(b, "On aux");
-  const starter = await b.locator(".vibe-answer").last().innerText();
+  const starter = "That midnight train ride to Jaipur";
   await b.locator(".vibe-answer").last().click();
-  await click(b, "Join & save my pick");
+  const draft = b.getByLabel("Your memory (optional)", {exact:true});
+  assert.ok((await draft.inputValue()).length);
+  await draft.fill(starter);
+  await click(b, "Join & save memory");
   await show(b, "Give a friend a title");
   await b.locator('.recap-print img[alt="Your group photo"]').evaluate(img=>img.decode());
 
@@ -251,19 +255,20 @@ try {
   );
   await b
     .getByLabel("Your memory", { exact: true })
-    .fill("Dancing in the rain");
+    .fill(starter + " in the rain");
   await click(b, "Save memory");
   await show(b, "Memory saved.");
   await click(b, "Choose a title for River");
   const choose = b.getByLabel("Choose a title",{exact:true});
   await choose.waitFor();
-  assert.equal(await choose.locator("option").count(),32);
+  assert.equal(await choose.locator("option").count(),31);
   await choose.selectOption("The Closing Credits");
+  await b.getByLabel("Your custom title").fill("The Train Whisperer");
+  assert.equal(await choose.inputValue(),"");
   await click(b,"Give title");
   await show(b,"Title saved for River. You’re done!");
   await a.reload();
   await click(a,"Choose a title for Sky");
-  await a.getByLabel("Choose a title",{exact:true}).selectOption("__custom");
   await a.getByLabel("Your custom title").fill("The Pancake MVP");
   await a.locator(".title-picker summary").click();
   await a.getByLabel("Spotify track link").fill("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=fixture");
@@ -283,7 +288,7 @@ try {
   await b.reload();
   await click(b, "Play recap");
   await click(b, "Next");
-  await b.locator('.story img[alt*="The Closing Credits"][alt*="River"]').waitFor();
+  await b.locator('.story img[alt*="The Train Whisperer"][alt*="River"]').waitFor();
   await b.waitForFunction(()=>document.querySelector("#recap-score").currentSrc.endsWith("/recap-fanfare.m4a") && document.querySelector("#recap-score").currentTime>0);
   await shot(b, "winner");
   await click(b, "Next");
@@ -297,7 +302,7 @@ try {
   assert.equal(raw.readUInt32BE(16), 1080);
   assert.equal(raw.readUInt32BE(20), 1920);
   await click(b, "Next");
-  await b.locator('.story img[alt*="Dancing"]').waitFor();
+  await b.locator('.story img[alt*="midnight train ride to Jaipur in the rain"]').waitFor();
   await click(a, "Close recap");
   await a.waitForFunction(() => document.querySelector("#recap-score").paused);
   await click(a, "Host settings");

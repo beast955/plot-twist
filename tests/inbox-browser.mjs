@@ -39,14 +39,15 @@ try {
   await b.getByRole("button", { name: "Soft spot" }).click();
   await b.getByRole("button", { name: "Roll a new question" }).click();
   await b.locator(".vibe-answer").first().click();
-  await b.getByText("Write your own or use a song", { exact: true }).click();
+  await b.getByLabel("Your anonymous award").waitFor();
   const rolled = await b.getByLabel("Your anonymous award").inputValue();
   assert.ok(rolled.length);
   await b.getByRole("button", { name: "Use a song" }).click();
   await b.getByLabel("Song title or share link").fill("Night Bus");
   await b.getByRole("button", { name: "Make a song line" }).click();
-  const sent = await b.getByLabel("Your anonymous award").inputValue();
-  assert.ok(sent.includes("Night Bus"));
+  assert.ok((await b.getByLabel("Your anonymous award").inputValue()).includes("Night Bus"));
+  const sent = "Night Bus navigator, forever calling the last stop";
+  await b.getByLabel("Your anonymous award").fill(sent);
   await b.getByRole("button", { name: "Send award" }).click();
   await b.getByText("Sealed and delivered.").waitFor();
   await a.bringToFront();

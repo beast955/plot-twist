@@ -53,20 +53,34 @@ export function TitlePicker({
         A title for <em>{person.name}.</em>
       </h2>
       <label>
+        <span>
+          <PenLine size={16} /> Your custom title
+        </span>
+        <input
+          value={own}
+          onChange={(e) => {
+            setOwn(e.target.value);
+            setCustom(true);
+            setChosen("");
+          }}
+          maxLength={40}
+          placeholder="The Midnight Pancake MVP"
+        />
+      </label>
+      <label>
         <span id="title-list-label">Choose a title</span>
         <select
           aria-labelledby="title-list-label"
-          required
-          value={custom ? "__custom" : chosen}
+          value={custom ? "" : chosen}
           onChange={(e) => {
-            setCustom(e.target.value === "__custom");
-            if (e.target.value !== "__custom") setChosen(e.target.value);
+            setChosen(e.target.value);
+            setOwn("");
+            setCustom(false);
           }}
         >
           <option value="" disabled>
-            Pick from the list…
+            Or pick from the list…
           </option>
-          <option value="__custom">✎ Write a custom title</option>
           {options.map((t) => (
             <option key={t} value={t}>
               {t}
@@ -74,21 +88,6 @@ export function TitlePicker({
           ))}
         </select>
       </label>
-      {custom && (
-        <label>
-          <span>
-            <PenLine size={16} /> Your custom title
-          </span>
-          <input
-            autoFocus
-            value={own}
-            onChange={(e) => setOwn(e.target.value)}
-            maxLength={40}
-            required
-            placeholder="The Midnight Pancake MVP"
-          />
-        </label>
-      )}
       <details open={saved?.track ? true : undefined}>
         <summary>
           <Music2 size={16} /> Add a Spotify song (optional)

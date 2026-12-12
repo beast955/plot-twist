@@ -507,39 +507,46 @@ export default function App() {
                               "join",
                               {
                                 nickname: d.get("nickname"),
-                                ...(starter && { starter }),
+                                ...(starter.trim() && {
+                                  starter: starter.trim(),
+                                }),
                               },
                               "group",
-                              starter ? "Your line is in the recap." : "",
+                              starter.trim()
+                                ? "Your line is in the recap."
+                                : "",
                             ),
                           )}
                         >
+                          {nickname}
+                          <label>
+                            Your memory (optional)
+                            <textarea
+                              name="starter"
+                              value={starter}
+                              onChange={(event) =>
+                                setStarter(event.target.value)
+                              }
+                              maxLength={180}
+                              rows={2}
+                              placeholder="Write an inside joke or a moment you remember"
+                            />
+                          </label>
+                          <small>
+                            Your memory appears without your name in the recap.
+                            You can edit it after joining.
+                          </small>
+                          {submit(
+                            starter.trim()
+                              ? "Join & save memory"
+                              : "Join group",
+                          )}
                           <PalettePicker
                             kind="group"
                             value={starter}
                             onPick={setStarter}
                             disabled={busy}
                           />
-                          {starter && (
-                            <p className="picked-line">
-                              Your pick · {starter}{" "}
-                              <button
-                                type="button"
-                                className="link"
-                                onClick={() => setStarter("")}
-                              >
-                                Clear
-                              </button>
-                            </p>
-                          )}
-                          {nickname}
-                          <small>
-                            Members see your nickname. Title cards omit sender
-                            names. Use this browser to return.
-                          </small>
-                          {submit(
-                            starter ? "Join & save my pick" : "Join group",
-                          )}
                         </form>
                       )}
                     </>

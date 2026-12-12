@@ -8,7 +8,7 @@ Hosts can add a group photo when creating a room, then replace or remove it in H
 
 ## Personality palettes and music
 
-The [standalone palette](https://plottwist-recap.vercel.app/play) works immediately without a group or login. A friend opening a group invitation or personal award link can choose **Side quest**, **Soft spot**, or **On aux**. Each question comes with two ready answers. The dice picks a different question for the selected vibe. A group invitee can save an answer alongside their nickname in one submission. A personal award sender can select a line and send it anonymously. Custom writing and song-based lines sit under **Write your own or use a song**.
+The [standalone palette](https://plottwist-recap.vercel.app/play) works immediately without a group or login. A friend opening a group invitation or personal award link can choose **Side quest**, **Soft spot**, or **On aux**. Each question comes with two ready answers. The dice picks a different question for the selected vibe. A guest can type a memory alongside their nickname or edit a suggested line before joining. In the room, selecting a friend opens a custom title field and the preset list. Personal award links open with an editable anonymous award field.
 
 The palette includes 18 question cards and 36 ready answers. The dice draws a different question in the selected category. Members can also write their own line.
 

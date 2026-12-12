@@ -247,6 +247,28 @@ export function AwardInboxPage() {
                       it. They can choose to share the card.
                     </p>
                     <form onSubmit={submit}>
+                      <label>
+                        Your anonymous award
+                        <textarea
+                          value={text}
+                          onChange={(e) => {
+                            setText(e.target.value);
+                            requestId.current = "";
+                          }}
+                          maxLength={160}
+                          placeholder="For always texting “home safe?”"
+                        />
+                      </label>
+                      <small>
+                        Keep it kind. Leave your name off for a surprise.
+                      </small>
+                      <button
+                        className="primary wide"
+                        disabled={busy || !text.trim()}
+                      >
+                        <Mail />
+                        Send award
+                      </button>
                       <PalettePicker
                         kind="friend"
                         value={text}
@@ -256,45 +278,15 @@ export function AwardInboxPage() {
                           requestId.current = "";
                         }}
                       />
-                      {text && (
-                        <p className="picked-line" role="status">
-                          {text}
-                        </p>
-                      )}
-                      <details className="custom-line">
-                        <summary>Write your own or use a song</summary>
-                        <LineDice
-                          kind="friend"
-                          value={text}
-                          disabled={busy}
-                          onChange={(line) => {
-                            setText(line);
-                            requestId.current = "";
-                          }}
-                        />
-                        <label>
-                          Your anonymous award
-                          <textarea
-                            value={text}
-                            onChange={(e) => {
-                              setText(e.target.value);
-                              requestId.current = "";
-                            }}
-                            maxLength={160}
-                            placeholder="For always texting “home safe?”"
-                          />
-                        </label>
-                        <small>
-                          Keep it kind. Leave your name off for a surprise.
-                        </small>
-                      </details>
-                      <button
-                        className="primary wide"
-                        disabled={busy || !text.trim()}
-                      >
-                        <Mail />
-                        Send award
-                      </button>
+                      <LineDice
+                        kind="friend"
+                        value={text}
+                        disabled={busy}
+                        onChange={(line) => {
+                          setText(line);
+                          requestId.current = "";
+                        }}
+                      />
                     </form>
                   </>
                 ) : (
