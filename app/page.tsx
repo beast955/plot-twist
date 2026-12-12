@@ -883,6 +883,11 @@ export default function App() {
                   {screen === "privacy" && (
                     <>
                       <h2>Privacy</h2>
+                      <p>
+                        We use Vercel Web Analytics to count visitors and page
+                        views. We remove invite codes and query strings from
+                        page URLs before sending them.
+                      </p>
                       <h3>Personal awards</h3>
                       <p>
                         Anyone with your personal award link can see your
