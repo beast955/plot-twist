@@ -6,6 +6,7 @@ import "./sample-poster.css";
 import { ThemeProvider } from "./theme-lamp";
 import { connection } from "next/server";
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 export const metadata: Metadata = {
   title: "Plot Twist — Your 2026 group recap",
   description:
@@ -25,6 +26,7 @@ export default async function Layout({
     <html lang="en" data-theme="light">
       <body>
         <ThemeProvider>{children}</ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
